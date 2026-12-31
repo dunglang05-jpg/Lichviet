@@ -1,7 +1,7 @@
 # Cân xương tính số (cân lượng chỉ)
 
 Nguồn chính: https://tracuutuvi.com/cach-tinh-can-luong-chi.html (đối chiếu hocvienlyso.org, thayungkhiem.vn — cùng bảng, kể cả tháng 10 = 1 lượng 8 chỉ).
-Cài đặt trong app: core/lunar/.../fortune/CanXuong.java, màn hình feature/tools/.../CanXuongScreen.kt.
+Cài đặt trong app: core/lunar/.../fortune/CanXuong.kt, màn hình feature/tools/.../CanXuongScreen.kt.
 
 ## Cách tính
 1. Đổi ngày giờ sinh sang âm lịch.

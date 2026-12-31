@@ -19,7 +19,7 @@ Hoặc mở bằng Android Studio → *Build › Build APK(s)*.
 ## Cấu trúc module
 
 ```
-core/lunar        Java thuần, không phụ thuộc Android – thuật toán & dữ liệu
+core/lunar        Kotlin dùng chung Android và iOS – thuật toán & dữ liệu
   LunarCalendar     đổi dương ⇄ âm (thuật toán thiên văn Hồ Ngọc Đức, UTC+7), tháng nhuận
   DayInfo           can chi, tiết khí, trực (theo tháng tiết khí), 12 thần (hoàng/hắc đạo), 28 sao,
                     giờ hoàng đạo, nên/kỵ, điểm ngày 1–5
@@ -79,7 +79,7 @@ Phần chưa khớp còn lại phần lớn là các ngày bộ dữ liệu bị
 
 ## Kiểm thử
 
-`./gradlew :core:lunar:test` – đối chiếu Tết 2024–2027, tháng nhuận 2023/2025, can chi, trực, sao,
+`./gradlew :core:lunar:jvmTest` – đối chiếu Tết 2024–2027, tháng nhuận 2023/2025, can chi, trực, sao,
 giờ hoàng đạo, tiết khí, sao Ngọc Hạp, ngày kỵ, lục diệu, nạp âm, và kiểm tra khứ hồi
 dương→âm→dương mọi ngày 1900–2100.
 
