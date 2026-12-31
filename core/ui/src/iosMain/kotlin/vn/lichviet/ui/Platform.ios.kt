@@ -114,3 +114,6 @@ internal actual fun beVietnamFont(): FontFamily {
     }
     return if (fonts.isEmpty()) FontFamily.Default else FontFamily(fonts)
 }
+
+actual val MUI_TRAI = "◂"
+actual val MUI_PHAI = "▸"

@@ -84,3 +84,6 @@ internal actual fun beVietnamFont(): FontFamily = FontFamily(
     Font(R.font.be_vietnam_pro_extrabold, FontWeight.ExtraBold),
     Font(R.font.be_vietnam_pro_extrabold, FontWeight.Black),
 )
+
+actual val MUI_TRAI = "◀"
+actual val MUI_PHAI = "▶"

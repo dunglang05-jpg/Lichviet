@@ -18,7 +18,58 @@ final class ChupManHinh: XCTestCase {
 
     private func tab(_ i: Int) { tap((Double(i) * 2 + 1) / 10, 0.93) }
 
-    func testChup() throws {
+    override func setUp() {
+        continueAfterFailure = true
+        app.launchEnvironment["LV_CHUP"] = "1"
+        // Hồ sơ mẫu để các tiện ích có nội dung (ghi đè NSUserDefaults chỉ trong lần chạy này).
+        for (k, v) in ["birthD": 15, "birthM": 8, "birthY": 1990, "birthYear": 1990, "birthHour": 9] {
+            app.launchArguments += ["-settings.\(k)", "<integer>\(v)</integer>"]
+        }
+        app.launchArguments += ["-settings.userName", "Nguyễn An"]
+    }
+
+    private func find(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    /// Mở lần lượt mọi tiện ích, mỗi cái chụp một ảnh.
+    func testTienIch() throws {
+        let tools = ["Vận Hạn Năm", "Tình Duyên", "Lá Số Tử Vi", "Lá Số Bát Tự", "Tổng Quan Vận Mệnh", "Nổi Bật Hôm Nay",
+                     "Xem Tuổi Hợp Nhau", "Tư Vấn Phong Thủy", "Gieo Quẻ Hỏi Việc", "Chọn Tên Hay", "Thành Viên Gia Đình", "Đổi Ngày",
+                     "Thần Số Học", "Thông Tin Năm", "Giải Mã Ngày Sinh", "Cân Xương Tính Số", "Thời Tiết", "Nhắc Ngày Giỗ",
+                     "Văn Khấn", "Sống Khỏe", "Tử Vi Hằng Ngày", "Gia Phả", "12 Cung Hoàng Đạo", "Tử Vi Trọn Đời",
+                     "Bói Tình Duyên", "Thước Lỗ Ban", "La Bàn", "Xem Sao Hạn", "Câu Hỏi Thường Gặp"]
+        app.launch()
+        Thread.sleep(forTimeInterval: 4)
+        tab(4)
+        Thread.sleep(forTimeInterval: 1)
+        let h = app.frame.height
+        for (i, name) in tools.enumerated() {
+            var el = find(name)
+            var n = 0
+            while !(el.exists && el.frame.midY > h * 0.15 && el.frame.midY < h * 0.85) && n < 8 {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+                Thread.sleep(forTimeInterval: 0.6)
+                el = find(name); n += 1
+            }
+            guard el.exists else { XCTFail("Không thấy \(name)"); print(app.debugDescription.prefix(3000)); if i == 0 { return }; continue }
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: el.frame.midX, dy: el.frame.midY)).tap()
+            if name == "Thời Tiết" {
+                Thread.sleep(forTimeInterval: 2)
+                find("Cho phép vị trí").tap()
+                let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
+                if allow.waitForExistence(timeout: 5) { allow.tap() } else { XCTFail("Không thấy hộp thoại xin quyền vị trí") }
+                Thread.sleep(forTimeInterval: 12)
+            }
+            try shot(String(format: "t%02d", i + 1))
+            tap(0.06, 0.09)
+            Thread.sleep(forTimeInterval: 1)
+            if !find("Gợi ý cho bạn").exists { app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 3); tab(4); Thread.sleep(forTimeInterval: 1) }
+        }
+    }
+
+    func testManHinh() throws {
         app.launch()
         Thread.sleep(forTimeInterval: 5)
         try shot("1-ngay")

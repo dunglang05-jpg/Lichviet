@@ -74,11 +74,11 @@ fun MonthScreen(selectedJd: Int, todayJd: Int, onPick: (Int) -> Unit, modifier: 
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { shift(-1) }) { Text("◀ Trước") }
+                TextButton(onClick = { shift(-1) }) { Text("$MUI_TRAI Trước") }
                 Text("Tranh: " + MonthArt.caption(ctx, MonthArt.set(settings.artSet), month), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.weight(1f))
-                TextButton(onClick = { shift(1) }) { Text("Sau ▶") }
+                TextButton(onClick = { shift(1) }) { Text("Sau $MUI_PHAI") }
             }
         }
         ShadowCard(elevation = 6.dp) {

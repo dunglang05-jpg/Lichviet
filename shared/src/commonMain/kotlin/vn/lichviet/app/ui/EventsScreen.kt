@@ -107,10 +107,10 @@ fun EventsScreen(todayJd: Int, onOpenDay: (Int) -> Unit, modifier: Modifier = Mo
                 item {
                     // Chọn năm + tháng
                     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { year-- }) { Text("◀") }
+                        TextButton(onClick = { year-- }) { Text(MUI_TRAI) }
                         Text("Năm $year", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        TextButton(onClick = { year++ }) { Text("▶") }
+                        TextButton(onClick = { year++ }) { Text(MUI_PHAI) }
                     }
                     val listState = rememberLazyListState()
                     LaunchedEffect(Unit) { listState.scrollToItem((month - 3).coerceAtLeast(0)) }

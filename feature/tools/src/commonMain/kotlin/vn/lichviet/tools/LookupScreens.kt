@@ -145,9 +145,9 @@ fun VanKhanScreen(todayJd: Int) {
         Note("Ngày, tên và địa chỉ được điền sẵn theo hồ sơ của bạn. Bấm vào tên bài để xem.")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Ngày cúng: ${LunarCalendar.jdToDate(jd).let { "${it[0]}/${it[1]}/${it[2]}" }}", Modifier.weight(1f))
-            TextButton(onClick = { jd-- }) { Text("◀") }
+            TextButton(onClick = { jd-- }) { Text(MUI_TRAI) }
             TextButton(onClick = { jd = todayJd }) { Text("Hôm nay") }
-            TextButton(onClick = { jd++ }) { Text("▶") }
+            TextButton(onClick = { jd++ }) { Text(MUI_PHAI) }
         }
         VanKhan.DATA.forEachIndexed { i, e ->
             Text(e[0], fontWeight = if (open == i) FontWeight.Bold else FontWeight.Medium,

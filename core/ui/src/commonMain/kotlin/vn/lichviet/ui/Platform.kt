@@ -39,3 +39,7 @@ internal expect fun beVietnamFont(): FontFamily
 
 fun toRadians(deg: Double): Double = deg / 180.0 * PI
 fun toDegrees(rad: Double): Double = rad * 180.0 / PI
+
+/** Mũi tên tam giác. iOS vẽ ◀ ▶ thành biểu tượng cảm xúc nên dùng ký tự khác. */
+expect val MUI_TRAI: String
+expect val MUI_PHAI: String

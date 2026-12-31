@@ -7,5 +7,6 @@ mkdir -p build/ios/anh
 may=$(xcrun simctl list devices available | grep -E '^ *iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl list devices available | grep "$may"
 xcrun simctl bootstatus "$may" -b
+xcrun simctl location "$may" set 21.0285,105.8542 # Hà Nội
 TEST_RUNNER_LV_ANH="$PWD/build/ios/anh" xcodebuild -project iosApp/LichViet.xcodeproj -scheme LichViet \
   -destination "id=$may" -derivedDataPath build/ios/dd-sim CODE_SIGNING_ALLOWED=NO test

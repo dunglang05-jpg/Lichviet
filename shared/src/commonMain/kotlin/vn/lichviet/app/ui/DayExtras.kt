@@ -72,12 +72,12 @@ fun WeekStrip(jd: Int, todayJd: Int, mondayFirst: Boolean, onPick: (Int) -> Unit
     val mid = days[3]
     ShadowCard(elevation = 5.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onPick(jd - 7) }) { Text("◀", maxLines = 1) }
+            TextButton(onClick = { onPick(jd - 7) }) { Text(MUI_TRAI, maxLines = 1) }
             Text(
                 "THÁNG ${mid.solarMonth}, ${mid.solarYear}", fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { onPick(jd + 7) }) { Text("▶", maxLines = 1) }
+            TextButton(onClick = { onPick(jd + 7) }) { Text(MUI_PHAI, maxLines = 1) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             days.forEach { d ->
