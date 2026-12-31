@@ -32,45 +32,25 @@ final class ChupManHinh: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
-    /// Mở lần lượt mọi tiện ích, mỗi cái chụp một ảnh.
+    /// Mở lần lượt mọi tiện ích (tên theo enum Tool), mỗi cái chụp một ảnh. Không cuộn lưới vì khung phần tử Compose không cập nhật khi cuộn.
     func testTienIch() throws {
-        let tools = ["Vận Hạn Năm", "Tình Duyên", "Lá Số Tử Vi", "Lá Số Bát Tự", "Tổng Quan Vận Mệnh", "Nổi Bật Hôm Nay",
-                     "Xem Tuổi Hợp Nhau", "Tư Vấn Phong Thủy", "Gieo Quẻ Hỏi Việc", "Chọn Tên Hay", "Thành Viên Gia Đình", "Đổi Ngày",
-                     "Thần Số Học", "Thông Tin Năm", "Giải Mã Ngày Sinh", "Cân Xương Tính Số", "Thời Tiết", "Nhắc Ngày Giỗ",
-                     "Văn Khấn", "Sống Khỏe", "Tử Vi Hằng Ngày", "Gia Phả", "12 Cung Hoàng Đạo", "Tử Vi Trọn Đời",
-                     "Bói Tình Duyên", "Thước Lỗ Ban", "La Bàn", "Xem Sao Hạn", "Câu Hỏi Thường Gặp"]
-        app.launch()
-        Thread.sleep(forTimeInterval: 4)
-        tab(4)
-        Thread.sleep(forTimeInterval: 1)
-        let h = app.frame.height
+        let tools = ["VAN_HAN", "TINH_DUYEN", "LA_SO_TU_VI", "BAT_TU", "TONG_QUAN_VAN_MENH", "NOI_BAT",
+                     "HOP_NHAU", "PHONG_THUY", "GIEO_QUE", "CHON_TEN", "THANH_VIEN", "DOI_NGAY",
+                     "THAN_SO", "THONG_TIN", "GIAI_MA_NGAY_SINH", "CAN_XUONG", "THOI_TIET", "NHAC_GIO",
+                     "VAN_KHAN", "SONG_KHOE", "TU_VI_NGAY", "GIA_PHA", "HOANG_DAO_12", "TU_VI_TRON_DOI",
+                     "BOI_TINH_DUYEN", "LO_BAN", "LA_BAN", "XEM_SAO", "FAQ"]
         for (i, name) in tools.enumerated() {
-            var el = find(name)
-            var n = 0
-            // Kéo chậm và giữ lại để không trôi quá; đang ở dưới thì kéo lên, ở trên thì kéo xuống.
-            while !(el.exists && !el.frame.isEmpty && el.frame.midY > h * 0.18 && el.frame.midY < h * 0.85) && n < 14 {
-                // phần tử khuất màn hình có khung rỗng: cứ cuộn xuống tìm tiếp
-                let up = !el.exists || el.frame.isEmpty || el.frame.midY >= h * 0.85
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.7 : 0.45))
-                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.45 : 0.7)),
-                           withVelocity: .slow, thenHoldForDuration: 0.3)
-                el = find(name); n += 1
-            }
-            guard el.exists else { XCTFail("Không thấy \(name)"); print(app.debugDescription.prefix(3000)); if i == 0 { return }; continue }
-            if n >= 14 { XCTFail("Không cuộn tới được \(name)"); print("Vị trí \(name): \(el.frame)"); continue }
-            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: el.frame.midX, dy: el.frame.midY)).tap()
-            if name == "Thời Tiết" {
-                Thread.sleep(forTimeInterval: 2)
+            app.launchEnvironment["LV_MO"] = name
+            app.launch()
+            Thread.sleep(forTimeInterval: 1)
+            if name == "THOI_TIET" {
                 let ask = find("Cho phép vị trí")
-                if ask.exists { ask.tap() } else { XCTFail("Không thấy nút xin quyền vị trí") }
+                if ask.waitForExistence(timeout: 5) { ask.tap() } else { XCTFail("Không thấy nút xin quyền vị trí") }
                 let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
                 if allow.waitForExistence(timeout: 5) { allow.tap() } else { XCTFail("Không thấy hộp thoại xin quyền vị trí") }
                 Thread.sleep(forTimeInterval: 12)
             }
             try shot(String(format: "t%02d", i + 1))
-            tap(0.06, 0.09)
-            Thread.sleep(forTimeInterval: 1)
-            if !find("Gợi ý cho bạn").exists { app.terminate(); app.launch(); Thread.sleep(forTimeInterval: 3); tab(4); Thread.sleep(forTimeInterval: 1) }
         }
     }
 

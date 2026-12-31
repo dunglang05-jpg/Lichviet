@@ -46,13 +46,14 @@ import vn.lichviet.core.Activity
 import vn.lichviet.core.DayInfo
 import vn.lichviet.core.GoodDayFinder
 import vn.lichviet.core.LunarCalendar
+import vn.lichviet.data.AppHooks
 import vn.lichviet.data.SettingsRepository
 import vn.lichviet.data.Today
 
 /** Tab Tiện ích: hồ sơ, lưới công cụ, đổi ngày âm/dương, tìm ngày tốt. Cài đặt nằm ở module :feature:settings. */
 @Composable
 fun ToolsScreen(todayJd: Int, onOpenDay: (Int) -> Unit, onSettings: () -> Unit = {}, modifier: Modifier = Modifier) {
-    var openName by rememberSaveable { mutableStateOf<String?>(null) }
+    var openName by rememberSaveable { mutableStateOf(AppHooks.openTool.also { AppHooks.openTool = null }) }
     val open = openName?.let { n -> Tool.entries.firstOrNull { it.name == n } }
     if (open != null) {
         ToolPage(open, todayJd, onOpenDay, onBack = { openName = null }, modifier = modifier)

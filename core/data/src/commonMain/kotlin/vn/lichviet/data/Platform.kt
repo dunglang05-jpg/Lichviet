@@ -37,4 +37,6 @@ internal expect val ioDispatcher: CoroutineDispatcher
 object AppHooks {
     var refreshWidgets: ((AppContext) -> Unit)? = null
     var scheduleReminder: ((AppContext, Int) -> Unit)? = null
+    /** Tên tiện ích (Tool.name) cần mở ngay khi vào ứng dụng; dùng cho kiểm thử tự động. */
+    var openTool: String? = null
 }

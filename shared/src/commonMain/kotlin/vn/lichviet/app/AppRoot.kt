@@ -41,6 +41,7 @@ import vn.lichviet.app.ui.EventsScreen
 import vn.lichviet.app.ui.MonthScreen
 import vn.lichviet.app.ui.MoonScreen
 import vn.lichviet.core.LunarCalendar
+import vn.lichviet.data.AppHooks
 import vn.lichviet.data.SettingsRepository
 import vn.lichviet.data.Today
 import vn.lichviet.settings.SettingsScreen
@@ -64,7 +65,7 @@ private enum class Tab(val label: String, val title: String, val icon: ImageVect
 @Composable
 fun AppRoot(onBarsChange: (headerDark: Boolean, dark: Boolean) -> Unit) {
     val ctx = appContext()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(if (AppHooks.openTool != null) Tab.TOOLS.ordinal else 0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val todayJd = remember { Today.ymd().let { LunarCalendar.jdFromDate(it[0], it[1], it[2]) } }
     var selectedJd by rememberSaveable { mutableIntStateOf(todayJd) }
