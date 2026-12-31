@@ -6,6 +6,10 @@ on:
     branches: [ ios-kmp ]
   workflow_dispatch:
 
+concurrency:
+  group: kiem-tra-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -23,7 +27,7 @@ jobs:
       - name: Kiểm thử lõi và dữ liệu trên máy ảo iPhone
         run: ./gradlew :core:lunar:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test --continue --stacktrace
 
-  giao-dien-ios:
+  man-hinh-ios:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -33,11 +37,35 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Đóng gói toàn bộ giao diện cho iPhone
+      - name: Mở ứng dụng trên máy ảo iPhone và chụp màn hình
+        run: tools/ios/chup-man-hinh.sh
+      - name: Ghép ảnh
+        if: always()
         run: |
-          xcodebuild -version
-          ./gradlew :shared:linkDebugFrameworkIosArm64 --stacktrace
-          du -sh shared/build/bin/iosArm64/debugFramework
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pillow
+          /tmp/v/bin/python tools/ci/ghep-anh.py build/ios/anh build/ios/anh/tat-ca.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anh-man-hinh-iphone
+          path: build/ios/anh
+
+  ipa-ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Xuất IPA chưa ký
+        run: tools/ios/xuat-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LichViet-IPA-chua-ky
+          path: build/ios/*.ipa
 
   android:
     runs-on: ubuntu-latest

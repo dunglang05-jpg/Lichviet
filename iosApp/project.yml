@@ -1,0 +1,74 @@
+# Dự án Xcode được sinh từ tệp này bằng XcodeGen (không lưu .xcodeproj vào git):
+#   tools/ios/tao-du-an.sh
+name: LichViet
+options:
+  bundleIdPrefix: vn.lichviet
+  deploymentTarget: { iOS: "15.0" }
+  developmentLanguage: vi
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    MARKETING_VERSION: ${LV_VERSION_NAME}
+    CURRENT_PROJECT_VERSION: ${LV_VERSION_CODE}
+targets:
+  LichViet:
+    type: application
+    platform: iOS
+    sources: [LichViet]
+    info:
+      path: LichViet/Info.plist
+      properties:
+        CFBundleDisplayName: Lịch Việt
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [vi]
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Lịch Việt dùng vị trí gần đúng để hiện thời tiết nơi bạn ở.
+        UILaunchScreen: {}
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.lichviet.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # K/N chỉ xuất kiến trúc arm64 (iPhone và máy ảo trên Mac chip Apple).
+        ARCHS: arm64
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework LichVietShared
+    preBuildScripts:
+      - name: Biên dịch mã Kotlin dùng chung
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+    postBuildScripts:
+      - name: Chép ảnh, dữ liệu và font
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          goc="$SRCROOT/.."
+          dich="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          mkdir -p "$dich/assets" "$dich/fonts"
+          rsync -a --delete "$goc/app/src/main/assets/" "$goc/feature/tools/src/androidMain/assets/" "$dich/assets/"
+          rsync -a --delete "$goc/core/ui/src/androidMain/res/font/" "$dich/fonts/"
+  ChupManHinh:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ChupManHinh]
+    dependencies: [{ target: LichViet }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: vn.lichviet.app.chup
+schemes:
+  LichViet:
+    build: { targets: { LichViet: all } }
+    run: { config: Debug }
+    archive: { config: Release }
+    test: { config: Debug, targets: [ChupManHinh] }
