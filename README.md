@@ -35,13 +35,16 @@ core/lunar        Kotlin dùng chung Android và iOS – thuật toán & dữ li
   GoodDayFinder     tìm ngày thuận tiện cho một việc (Trực + ngày kỵ + sao xấu kỵ riêng việc đó)
   Countdown         đếm ngược Tết, ngày âm/dương lặp hằng năm
   MonthGrid         lưới 6×7 cho lịch tháng & widget
+shared            màn hình lịch, khung điều hướng; iOS lấy framework LichVietShared từ đây
+core/ui, feature/tools, feature/settings   giao diện dùng chung (Compose Multiplatform)
+                  commonMain = dùng chung, androidMain / iosMain = phần riêng từng máy
 core/data         sự kiện người dùng (âm/dương, lặp năm, nhắc trước), cài đặt, "hôm nay" giờ VN
 feature/reminder  thông báo mỗi sáng, nhắc mùng 1/rằm, lễ lớn, sự kiện cá nhân (WorkManager)
 feature/widget    3 widget: Ngày (2×2), Chi tiết ngày (4×2), Tháng (4×4); tự cập nhật nửa đêm
 app               điều hướng + màn hình tạm: Ngày · Tháng · Trăng · Sự kiện · Tiện ích
 ```
 
-Phụ thuộc chỉ đi một chiều: `app → feature/* → core/data → core/lunar`.
+Phụ thuộc chỉ đi một chiều: `app → shared → feature/* → core/ui → core/data → core/lunar`.
 
 ## Mở rộng sau này
 
@@ -49,7 +52,7 @@ Phụ thuộc chỉ đi một chiều: `app → feature/* → core/data → core
 - **Thêm ngày lễ**: thêm vào mảng `SOLAR`/`LUNAR` trong `Holidays.kt`.
 - **Thêm tính năng lớn** (xem tuổi, văn khấn, la bàn, đồng bộ Google Calendar…): tạo module
   `feature/<tên>` mới, khai báo trong `settings.gradle.kts`, cho `app` phụ thuộc vào.
-- **10 giao diện**: thay `MaterialTheme` trong `MainActivity` và các file trong `app/.../ui/`;
+- **10 giao diện**: xem `core/ui/.../theme/` và các file trong `shared/.../app/ui/`;
   widget đọc `SettingsRepository.settings.themeId` để đổi màu.
 - **Lưu trữ**: `EventRepository` đang dùng SharedPreferences; có thể đổi sang Room mà giữ nguyên API.
 

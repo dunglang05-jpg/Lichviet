@@ -36,8 +36,8 @@ jobs:
       - name: Đóng gói toàn bộ giao diện cho iPhone
         run: |
           xcodebuild -version
-          ./gradlew :shared:linkReleaseFrameworkIosArm64 --stacktrace
-          du -sh shared/build/bin/iosArm64/releaseFramework
+          ./gradlew :shared:linkDebugFrameworkIosArm64 --stacktrace
+          du -sh shared/build/bin/iosArm64/debugFramework
 
   android:
     runs-on: ubuntu-latest
@@ -85,6 +85,10 @@ jobs:
             adb shell settings put global auto_time_zone 0
             tools/ci/chup-man-hinh.sh cu.apk anh/cu
             tools/ci/chup-man-hinh.sh moi/release/app-release.apk anh/moi
+      - name: So ảnh hai bản
+        run: |
+          pip install -q pillow
+          python tools/ci/so-anh.py anh/cu anh/moi anh/so-sanh.jpg
       - uses: actions/upload-artifact@v4
         if: always()
         with:
