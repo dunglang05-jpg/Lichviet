@@ -23,7 +23,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Kiểm thử lõi âm lịch
-        run: ./gradlew :core:lunar:test --stacktrace
+        run: ./gradlew :core:lunar:jvmTest --stacktrace
 
       - name: Giải mã khóa ký (nếu có secret)
         env:

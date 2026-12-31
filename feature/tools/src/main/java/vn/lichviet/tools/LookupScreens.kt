@@ -58,7 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.Random
+import kotlin.random.Random
 import vn.lichviet.ui.KeyValue
 import vn.lichviet.ui.Section
 import vn.lichviet.ui.goodColor

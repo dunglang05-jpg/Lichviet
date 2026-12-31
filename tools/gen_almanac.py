@@ -1,6 +1,6 @@
-# Công cụ tái tạo AlmanacData.java từ bộ dữ liệu ILamTH/du-lieu-ngay-tot-xau (MIT).
+# Công cụ tái tạo AlmanacData.kt từ bộ dữ liệu ILamTH/du-lieu-ngay-tot-xau (MIT).
 # Chạy trong thư mục làm việc có data.pkl/cal.csv... (xem README, mục "Tái tạo dữ liệu").
-import json,re,unicodedata,pickle
+import json,os,re,unicodedata,pickle
 N=lambda s: unicodedata.normalize('NFC',s or '')
 stars=json.load(open('stars.json')); misc=json.load(open('misc.json'))
 bt_can,bt_chi,hy,tai,hac,nap,rel,kyt=pickle.load(open('misc.pkl','rb'))
@@ -33,5 +33,13 @@ L.append('    static final String[] BANH_TO_CHI = {\n        '+',\n        '.joi
 L.append('    static final String[] HOP_XUNG = {\n        '+',\n        '.join(js(N(h[0]).replace('Ngày ','',1)) for h in misc['hop'])+'\n    };')
 L.append('    static final String[] TAM_SAT = {'+', '.join(js(N(s[0]) if s[0] else '') for s in misc['sat'])+'};')
 L.append('}')
-open('/home/claude/lichviet/core/lunar/src/main/java/vn/lichviet/core/AlmanacData.java','w').write('\n'.join(L)+'\n')
+def kotlin(t):
+    """Đổi cú pháp mảng Java ở trên sang Kotlin (lõi dùng chung Android/iOS)."""
+    t=t.replace('package vn.lichviet.core;\n','package vn.lichviet.core\n\nimport kotlin.jvm.JvmField\n')
+    t=t.replace('final class AlmanacData {\n    private AlmanacData() {}\n','internal object AlmanacData {\n')
+    kieu={'String[]':('Array<String>','arrayOf('),'boolean[]':('BooleanArray','booleanArrayOf('),'long[][]':('Array<LongArray>','arrayOf(')}
+    t=re.sub(r'static final (\S+) (\w+) = \{',lambda m:'@JvmField internal val %s: %s = %s'%(m[2],*kieu[m[1]]),t)
+    t=re.sub(r'(?m)^        \{(.*)\}(,?)$',r'        longArrayOf(\1)\2',t)
+    return t.replace('};',')').replace('$','\\$')
+open(os.path.dirname(os.path.abspath(__file__))+'/../core/lunar/src/commonMain/kotlin/vn/lichviet/core/AlmanacData.kt','w').write(kotlin('\n'.join(L)+'\n'))
 print(len(stars),'stars written')

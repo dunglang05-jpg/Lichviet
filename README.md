@@ -45,8 +45,8 @@ Phụ thuộc chỉ đi một chiều: `app → feature/* → core/data → core
 
 ## Mở rộng sau này
 
-- **Thêm việc cần xem ngày**: thêm một dòng vào `Activity.java`.
-- **Thêm ngày lễ**: thêm vào mảng `SOLAR`/`LUNAR` trong `Holidays.java`.
+- **Thêm việc cần xem ngày**: thêm một dòng vào `Activity.kt`.
+- **Thêm ngày lễ**: thêm vào mảng `SOLAR`/`LUNAR` trong `Holidays.kt`.
 - **Thêm tính năng lớn** (xem tuổi, văn khấn, la bàn, đồng bộ Google Calendar…): tạo module
   `feature/<tên>` mới, khai báo trong `settings.gradle.kts`, cho `app` phụ thuộc vào.
 - **10 giao diện**: thay `MaterialTheme` trong `MainActivity` và các file trong `app/.../ui/`;
@@ -75,7 +75,7 @@ Phần chưa khớp còn lại phần lớn là các ngày bộ dữ liệu bị
 
 1. `git clone https://github.com/ILamTH/du-lieu-ngay-tot-xau`
 2. Xuất lịch của app ra CSV (lớp `Dump` trong tools), chạy lần lượt `fit.py` → `derive.py` → `ky.py` → `gen_almanac.py`.
-3. `gen_almanac.py` ghi đè `core/lunar/.../AlmanacData.java`.
+3. `gen_almanac.py` ghi đè `core/lunar/.../AlmanacData.kt`.
 
 ## Kiểm thử
 
