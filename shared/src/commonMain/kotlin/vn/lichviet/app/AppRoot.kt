@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -59,9 +60,9 @@ private enum class Tab(val label: String, val title: String, val icon: ImageVect
     TOOLS("Tiện ích", "Tiện ích", Icons.Filled.Build),
 }
 
-/** Gốc giao diện dùng chung Android và iOS. [onDarkChange] để hệ điều hành đổi màu thanh trạng thái theo giao diện. */
+/** Gốc giao diện dùng chung Android và iOS. [onBarsChange] (đầu trang tối, nền tối) để đổi màu chữ thanh trạng thái và thanh điều hướng. */
 @Composable
-fun AppRoot(onDarkChange: (Boolean) -> Unit) {
+fun AppRoot(onBarsChange: (headerDark: Boolean, dark: Boolean) -> Unit) {
     val ctx = appContext()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -80,7 +81,7 @@ fun AppRoot(onDarkChange: (Boolean) -> Unit) {
     val spec = remember(settings.themeId, settings.autoSeason, todayJd, hour) {
         Themes.resolve(settings.themeId, settings.autoSeason, today, hour)
     }
-    LaunchedEffect(spec.dark) { onDarkChange(spec.dark) }
+    LaunchedEffect(spec.accent, spec.dark) { onBarsChange(spec.accent.luminance() < .4f, spec.dark) }
 
     LichTheme(spec) {
     vn.lichviet.settings.AutoUpdateCheck()

@@ -21,11 +21,12 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            AppRoot(onDarkChange = { dark ->
-                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
-                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            AppRoot(onBarsChange = { headerDark, dark ->
+                enableEdgeToEdge(statusBarStyle = barStyle(headerDark), navigationBarStyle = barStyle(dark))
             })
         }
     }
+
+    private fun barStyle(dark: Boolean) =
+        if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
 }

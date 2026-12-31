@@ -1,7 +1,9 @@
 package vn.lichviet.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import kotlin.math.PI
 import vn.lichviet.data.AppContext
@@ -43,3 +45,12 @@ fun toDegrees(rad: Double): Double = rad * 180.0 / PI
 /** Mũi tên tam giác. iOS vẽ ◀ ▶ thành biểu tượng cảm xúc nên dùng ký tự khác. */
 expect val MUI_TRAI: String
 expect val MUI_PHAI: String
+
+/** Độ tương phản WCAG giữa hai màu đục (1..21). */
+fun contrast(a: Color, b: Color): Float {
+    val x = a.luminance() + .05f; val y = b.luminance() + .05f
+    return if (x > y) x / y else y / x
+}
+
+/** Dùng [wish] làm màu chữ nếu đọc rõ trên [bg], không thì dùng [safe]. */
+fun readable(wish: Color, bg: Color, safe: Color): Color = if (contrast(wish, bg) >= 4.5f) wish else safe

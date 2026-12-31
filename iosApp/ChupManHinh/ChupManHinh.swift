@@ -47,17 +47,21 @@ final class ChupManHinh: XCTestCase {
         for (i, name) in tools.enumerated() {
             var el = find(name)
             var n = 0
-            while !(el.exists && el.frame.midY > h * 0.15 && el.frame.midY < h * 0.85) && n < 8 {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
-                Thread.sleep(forTimeInterval: 0.6)
+            // Kéo chậm và giữ lại để không trôi quá; đang ở dưới thì kéo lên, ở trên thì kéo xuống.
+            while !(el.exists && el.frame.midY > h * 0.18 && el.frame.midY < h * 0.85) && n < 14 {
+                let up = !el.exists || el.frame.midY >= h * 0.85
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.7 : 0.45))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.45 : 0.7)),
+                           withVelocity: .slow, thenHoldForDuration: 0.3)
                 el = find(name); n += 1
             }
             guard el.exists else { XCTFail("Không thấy \(name)"); print(app.debugDescription.prefix(3000)); if i == 0 { return }; continue }
+            if n >= 14 { XCTFail("Không cuộn tới được \(name)"); print("Vị trí \(name): \(el.frame)"); continue }
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: el.frame.midX, dy: el.frame.midY)).tap()
             if name == "Thời Tiết" {
                 Thread.sleep(forTimeInterval: 2)
-                find("Cho phép vị trí").tap()
+                let ask = find("Cho phép vị trí")
+                if ask.exists { ask.tap() } else { XCTFail("Không thấy nút xin quyền vị trí") }
                 let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow While Using App"]
                 if allow.waitForExistence(timeout: 5) { allow.tap() } else { XCTFail("Không thấy hộp thoại xin quyền vị trí") }
                 Thread.sleep(forTimeInterval: 12)

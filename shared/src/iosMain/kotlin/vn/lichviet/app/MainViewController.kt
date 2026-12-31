@@ -15,4 +15,4 @@ fun MainViewController(onDarkChange: (Boolean) -> Unit): UIViewController = Comp
         if (NSProcessInfo.processInfo.environment["LV_CHUP"] != null)
             accessibilitySyncOptions = AccessibilitySyncOptions.Always(debugLogger = null)
     },
-) { AppRoot(onDarkChange) }
+) { AppRoot { headerDark, _ -> onDarkChange(headerDark) } }

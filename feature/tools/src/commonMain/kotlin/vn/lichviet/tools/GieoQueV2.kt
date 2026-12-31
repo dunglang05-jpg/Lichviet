@@ -77,6 +77,8 @@ private val Red1: Color @Composable get() = MaterialTheme.colorScheme.primary
 private val Red2: Color @Composable get() = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primary, Color.Black, .3f)
 private val Cream: Color @Composable get() = MaterialTheme.colorScheme.onPrimary
 private val Gold: Color @Composable get() = MaterialTheme.colorScheme.secondary
+/** Màu đối ứng dùng cho chữ trên nền chính; vài giao diện (Đông: đỏ trên xanh) không đọc được thì dùng màu chữ sáng. */
+private val GoldText: Color @Composable get() = vn.lichviet.ui.readable(Gold, Red1, Cream)
 private val OnGold: Color @Composable get() = MaterialTheme.colorScheme.onSecondary
 private val Wine: Color @Composable get() = MaterialTheme.colorScheme.primary
 private val Paper: Color @Composable get() = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -134,7 +136,7 @@ fun GieoQueV2(onBack: () -> Unit) {
             }
             if (cast == null) {
                 Spacer(Modifier.height(48.dp))
-                Text("Hãy thành tâm nghĩ về điều muốn hỏi", color = Gold, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                Text("Hãy thành tâm nghĩ về điều muốn hỏi", color = GoldText, fontWeight = FontWeight.Bold, fontSize = 20.sp,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
                 Spacer(Modifier.height(20.dp))
                 Box(Modifier.padding(horizontal = 28.dp)) {
@@ -185,7 +187,7 @@ fun GieoQueV2(onBack: () -> Unit) {
 private fun CastResult(c: KinhDich.Cast, shown: Int, topic: Pair<String, String>, question: String, onAgain: () -> Unit) {
     val ctx = appContext()
     Spacer(Modifier.height(8.dp))
-    Text(topic.second.uppercase(), color = Gold, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
+    Text(topic.second.uppercase(), color = GoldText, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
     if (question.isNotBlank()) Text("“$question”", color = Cream, fontSize = 14.sp, textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
     Spacer(Modifier.height(12.dp))
@@ -263,7 +265,7 @@ private fun Coins(sum: Int) {
 /** Vẽ quẻ từ dưới lên; [shown] hào đầu tiên được hiện. Hào động có chấm. */
 @Composable
 private fun Hexagram(lines: IntArray, shown: Int, modifier: Modifier) {
-    val on = Cream; val mark = Gold
+    val on = Cream; val mark = GoldText
     Canvas(modifier) {
         val h = size.height / 6f
         val w = size.width * .82f
