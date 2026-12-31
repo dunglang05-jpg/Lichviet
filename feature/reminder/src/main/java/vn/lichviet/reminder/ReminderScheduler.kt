@@ -7,6 +7,7 @@ import androidx.work.WorkManager
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 import vn.lichviet.data.Today
+import vn.lichviet.data.calendar
 
 /** Lên lịch công việc hằng ngày vào giờ người dùng chọn (WorkManager tự khôi phục sau khi khởi động lại máy). */
 object ReminderScheduler {

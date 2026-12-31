@@ -7,6 +7,9 @@ composeBom = "2024.12.01"
 work = "2.10.0"
 junit = "4.13.2"
 coroutines = "1.9.0"
+# Compose Multiplatform 1.7.3 dùng đúng Jetpack Compose 1.7.6 / Material3 1.3.1 của composeBom ở trên.
+composeMp = "1.7.3"
+serializationJson = "1.7.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -19,6 +22,12 @@ androidx-compose-icons = { group = "androidx.compose.material", name = "material
 androidx-compose-icons-ext = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
+cmp-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMp" }
+cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMp" }
+cmp-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMp" }
+cmp-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMp" }
+cmp-icons-ext = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "composeMp" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
