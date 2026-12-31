@@ -48,8 +48,9 @@ final class ChupManHinh: XCTestCase {
             var el = find(name)
             var n = 0
             // Kéo chậm và giữ lại để không trôi quá; đang ở dưới thì kéo lên, ở trên thì kéo xuống.
-            while !(el.exists && el.frame.midY > h * 0.18 && el.frame.midY < h * 0.85) && n < 14 {
-                let up = !el.exists || el.frame.midY >= h * 0.85
+            while !(el.exists && !el.frame.isEmpty && el.frame.midY > h * 0.18 && el.frame.midY < h * 0.85) && n < 14 {
+                // phần tử khuất màn hình có khung rỗng: cứ cuộn xuống tìm tiếp
+                let up = !el.exists || el.frame.isEmpty || el.frame.midY >= h * 0.85
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.7 : 0.45))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.45 : 0.7)),
                            withVelocity: .slow, thenHoldForDuration: 0.3)
