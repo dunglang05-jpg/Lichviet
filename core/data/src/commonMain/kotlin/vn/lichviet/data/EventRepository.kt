@@ -14,14 +14,11 @@ class EventRepository private constructor(context: AppContext) {
     val events: StateFlow<List<UserEvent>> = _events
 
     private fun load(): List<UserEvent> {
-        val raw = prefs.getString(KEY, null) ?: return emptyList()
-        return runCatching {
-            jsonArray(raw).map { UserEvent.fromJson(it as JsonObject) }
-        }.getOrDefault(emptyList())
+        return decode(prefs.getString(KEY, null) ?: return emptyList())
     }
 
     private fun save(list: List<UserEvent>) {
-        prefs.put(KEY to JsonArray(list.map { it.toJson() }).toString())
+        prefs.put(KEY to encode(list))
         _events.value = list
     }
 
@@ -35,13 +32,7 @@ class EventRepository private constructor(context: AppContext) {
     fun newId(): Long = nowMillis()
 
     /** Sự kiện kèm ngày dương (JDN) lần tới, sắp xếp gần nhất trước. */
-    fun upcoming(fromD: Int, fromM: Int, fromY: Int): List<Pair<UserEvent, Int>> {
-        val fromJd = LunarCalendar.jdFromDate(fromD, fromM, fromY)
-        return _events.value.mapNotNull { e ->
-            val jd = nextOccurrence(e, fromD, fromM, fromY)
-            if (jd >= fromJd) e to jd else null
-        }.sortedBy { it.second }
-    }
+    fun upcoming(fromD: Int, fromM: Int, fromY: Int): List<Pair<UserEvent, Int>> = upcoming(_events.value, fromD, fromM, fromY)
 
     companion object {
         private const val KEY = "list"
@@ -49,6 +40,19 @@ class EventRepository private constructor(context: AppContext) {
         @kotlin.concurrent.Volatile private var instance: EventRepository? = null
         fun get(context: AppContext): EventRepository =
             instance ?: locked(this) { instance ?: EventRepository(context).also { instance = it } }
+
+        internal fun encode(list: List<UserEvent>): String = JsonArray(list.map { it.toJson() }).toString()
+        internal fun decode(raw: String): List<UserEvent> = runCatching {
+            jsonArray(raw).map { UserEvent.fromJson(it as JsonObject) }
+        }.getOrDefault(emptyList())
+
+        internal fun upcoming(events: List<UserEvent>, fromD: Int, fromM: Int, fromY: Int): List<Pair<UserEvent, Int>> {
+            val fromJd = LunarCalendar.jdFromDate(fromD, fromM, fromY)
+            return events.mapNotNull { e ->
+                val jd = nextOccurrence(e, fromD, fromM, fromY)
+                if (jd >= fromJd) e to jd else null
+            }.sortedBy { it.second }
+        }
 
         /** JDN lần tới của sự kiện tính từ ngày cho trước; -1 nếu sự kiện một lần đã qua. */
         fun nextOccurrence(e: UserEvent, fromD: Int, fromM: Int, fromY: Int): Int = when {

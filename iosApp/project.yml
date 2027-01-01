@@ -16,7 +16,8 @@ targets:
   LichViet:
     type: application
     platform: iOS
-    sources: [LichViet]
+    sources: [LichViet, Chung]
+    dependencies: [{ target: LichVietWidget }]
     info:
       path: LichViet/Info.plist
       properties:
@@ -46,7 +47,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           cd "$SRCROOT/.."
-          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+          mkdir -p build && lockf -k build/gradle.khoa ./gradlew :shared:embedAndSignAppleFrameworkForXcode
     postBuildScripts:
       - name: Chép ảnh, dữ liệu và font
         basedOnDependencyAnalysis: false
@@ -57,6 +58,31 @@ targets:
           mkdir -p "$dich/assets" "$dich/fonts"
           rsync -a --delete "$goc/app/src/main/assets/" "$goc/feature/tools/src/androidMain/assets/" "$dich/assets/"
           rsync -a --delete "$goc/core/ui/src/androidMain/res/font/" "$dich/fonts/"
+  # Tiện ích màn hình chính. Chạy riêng với ứng dụng nên dùng framework nhỏ LichVietData.
+  LichVietWidget:
+    type: app-extension
+    platform: iOS
+    sources: [LichVietWidget, Chung]
+    info:
+      path: LichVietWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Lịch Việt
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [vi]
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.lichviet.app.widget
+        ARCHS: arm64
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../core/data/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework LichVietData
+    preBuildScripts:
+      - name: Biên dịch lịch và dữ liệu dùng chung
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          mkdir -p build && lockf -k build/gradle.khoa ./gradlew :core:data:embedAndSignAppleFrameworkForXcode
   ChupManHinh:
     type: bundle.ui-testing
     platform: iOS

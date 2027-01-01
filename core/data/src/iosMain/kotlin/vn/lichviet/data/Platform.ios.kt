@@ -21,8 +21,10 @@ object IosContext : AppContext()
 
 internal actual fun AppContext.app(): AppContext = this
 
-private class DefaultsStore(private val name: String) : KvStore {
-    private val d = NSUserDefaults.standardUserDefaults
+/** Kho hiện dùng. Widget chạy ở tiến trình riêng nên đổi sang kho của nhóm ứng dụng (nếu chứng chỉ cho phép). */
+internal var iosDefaults: NSUserDefaults = NSUserDefaults.standardUserDefaults
+
+internal class DefaultsStore(private val name: String, private val d: NSUserDefaults = iosDefaults) : KvStore {
     private fun num(key: String) = d.objectForKey("$name.$key") as? NSNumber
     override fun getString(key: String, def: String?) = d.stringForKey("$name.$key") ?: def
     override fun getInt(key: String, def: Int) = num(key)?.intValue ?: def

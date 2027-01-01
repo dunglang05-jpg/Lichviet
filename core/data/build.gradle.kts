@@ -10,8 +10,14 @@ kotlin {
     androidTarget {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-    iosArm64()
-    iosSimulatorArm64()
+    // Framework nhỏ cho tiện ích màn hình chính của iPhone: chỉ có lịch và dữ liệu, không kéo theo Compose
+    // (widget chỉ được dùng khoảng 30 MB bộ nhớ).
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "LichVietData"
+            isStatic = true
+        }
+    }
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
 
     sourceSets {

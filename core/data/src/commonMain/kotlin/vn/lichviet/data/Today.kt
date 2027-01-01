@@ -17,7 +17,13 @@ object Today {
     fun ymd(): IntArray = ymdAt(nowMillis())
 
     internal fun ymdAt(utcMillis: Long): IntArray =
-        LunarCalendar.jdToDate((utcMillis + VN_OFFSET).floorDiv(DAY).toInt() + EPOCH_JD)
+        LunarCalendar.jdToDate(jdAt(utcMillis))
+
+    /** Số ngày Julius theo giờ Việt Nam tại một thời điểm. */
+    fun jdAt(utcMillis: Long): Int = (utcMillis + VN_OFFSET).floorDiv(DAY).toInt() + EPOCH_JD
+
+    /** Thời điểm (mili-giây UTC) của [hour] giờ Việt Nam trong ngày [jd]. */
+    fun millisAt(jd: Int, hour: Int): Long = (jd - EPOCH_JD) * DAY - VN_OFFSET + hour * 3_600_000L
 
     /** Giờ hiện tại 0..23. */
     fun hour(): Int = (localMillis().mod(DAY) / 3_600_000L).toInt()

@@ -40,6 +40,8 @@ core/ui, feature/tools, feature/settings   giao diện dùng chung (Compose Mult
                   commonMain = dùng chung, androidMain / iosMain = phần riêng từng máy
 core/data         sự kiện người dùng (âm/dương, lặp năm, nhắc trước), cài đặt, "hôm nay" giờ VN
 feature/reminder  thông báo mỗi sáng, nhắc mùng 1/rằm, lễ lớn, sự kiện cá nhân (WorkManager)
+iosApp            vỏ iPhone; LichVietWidget = 4 widget iPhone (lịch tính ngay trong widget, thời tiết và sự kiện lấy qua
+                  App Group nếu chứng chỉ ký có); nhắc việc iPhone đặt sẵn tối đa 60 thông báo mỗi lần mở (IosApp.kt)
 feature/widget    3 widget: Ngày (2×2), Chi tiết ngày (4×2), Tháng (4×4); tự cập nhật nửa đêm
 app               điều hướng + màn hình tạm: Ngày · Tháng · Trăng · Sự kiện · Tiện ích
 ```
