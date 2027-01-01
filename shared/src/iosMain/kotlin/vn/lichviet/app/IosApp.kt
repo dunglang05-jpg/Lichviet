@@ -64,13 +64,14 @@ object IosApp {
             combine(settings, EventRepository.get(IosContext).events, tick) { a, b, _ -> a to b }.collectLatest { (a, b) ->
                 delay(500) // gom nhiều thay đổi liên tiếp
                 schedule(a, b)
+                refresh()
                 if (test) postTestNote()
             }
         }
     }
 
     /** Ứng dụng vừa hiện lên: đặt lại thông báo cho các ngày tới và làm mới widget. */
-    fun onActive() { tick.value++; refresh() }
+    fun onActive() { tick.value++ }
 
     private fun schedule(s: AppSettings, events: List<UserEvent>) {
         val now = nowMillis()

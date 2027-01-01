@@ -32,6 +32,10 @@ final class NhacViecWidget: XCTestCase {
     }
 
     func test2Widget() throws {
+        // Dữ liệu mẫu để biết widget có đọc được của ứng dụng không: sự kiện riêng và tuần bắt đầu Chủ nhật.
+        let c = Calendar.current.dateComponents([.day, .month], from: Date().addingTimeInterval(5 * 86400))
+        app.launchArguments = ["-settings.mondayFirst", "<false/>", "-events.list",
+            "<string>[{\"id\":1,\"title\":\"Sinh nhật Mẹ\",\"day\":\(c.day!),\"month\":\(c.month!),\"isLunar\":false}]</string>"]
         app.launch()
         Thread.sleep(forTimeInterval: 4)
         XCUIDevice.shared.press(.home)
@@ -61,6 +65,7 @@ final class NhacViecWidget: XCTestCase {
         Thread.sleep(forTimeInterval: 6)
         for i in 1...4 {
             try shot("w3-\(i)")
+            if i == 2 { XCTAssertTrue(co("Sinh nhật Mẹ").exists, "Widget không đọc được sự kiện của ứng dụng") }
             if i < 4 { home.swipeLeft(); Thread.sleep(forTimeInterval: 2) }
         }
         // Thêm widget Tháng ra màn hình chính rồi chụp.
