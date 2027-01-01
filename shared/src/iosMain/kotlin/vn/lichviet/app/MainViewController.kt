@@ -15,6 +15,7 @@ fun MainViewController(onDarkChange: (Boolean) -> Unit): UIViewController = Comp
         // Bài kiểm thử tự động cần đọc được chữ trên màn hình; người dùng thường thì chỉ khi bật VoiceOver.
         val env = NSProcessInfo.processInfo.environment
         AppHooks.openTool = env["LV_MO"] as? String
+        AppHooks.fullChart = env["LV_LASO"] != null
         if (env["LV_CHUP"] != null)
             accessibilitySyncOptions = AccessibilitySyncOptions.Always(debugLogger = null)
     },

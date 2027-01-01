@@ -12,7 +12,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -56,7 +56,7 @@ import vn.lichviet.ui.theme.drawPattern
 private enum class Tab(val label: String, val title: String, val icon: ImageVector) {
     DAY("Ngày", "Lịch ngày", Icons.Filled.Home),
     MONTH("Tháng", "Lịch tháng", Icons.Filled.DateRange),
-    MOON("Trăng", "Tuần trăng", Icons.Filled.Star),
+    MOON("Trăng", "Tuần trăng", Icons.Filled.DarkMode),
     EVENTS("Sự kiện", "Sự kiện & ngày lễ", Icons.Filled.Notifications),
     TOOLS("Tiện ích", "Tiện ích", Icons.Filled.Build),
 }
@@ -105,7 +105,7 @@ fun AppRoot(onBarsChange: (headerDark: Boolean, dark: Boolean) -> Unit) {
                             selected = tab == i,
                             onClick = { tab = i },
                             icon = { Icon(t.icon, contentDescription = t.label) },
-                            label = { Text(t.label) },
+                            label = { Text(t.label, maxLines = 1, softWrap = false) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = spec.onAccent2, indicatorColor = spec.accent2,
                                 selectedTextColor = spec.accent, unselectedIconColor = spec.dim, unselectedTextColor = spec.dim,

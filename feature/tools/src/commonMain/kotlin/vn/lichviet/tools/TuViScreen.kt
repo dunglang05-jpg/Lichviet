@@ -4,8 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,6 +14,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -23,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.lichviet.core.fortune.TuVi
 import vn.lichviet.ui.*
+import vn.lichviet.data.AppHooks
 import vn.lichviet.data.Today
 
 private val GIO_KHOANG = listOf("23–1", "1–3", "3–5", "5–7", "7–9", "9–11", "11–13", "13–15", "15–17", "17–19", "19–21", "21–23")
@@ -50,9 +61,9 @@ fun TuViLaSoScreen() {
     var namXem by rememberSaveable { mutableIntStateOf(Today.ymd()[2]) }
 
     Section("Giờ sinh") {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items((0..11).toList()) { i ->
-                FilterChip(gio == i, { gio = i }, label = { Text("${TuVi.CHI[i]} ${GIO_KHOANG[i]}h") })
+        HangChip {
+            (0..11).forEach { i ->
+                ChonChip(gio == i, { gio = i }, label = { Text("${TuVi.CHI[i]} ${GIO_KHOANG[i]}h") })
             }
         }
         if (gio < 0) Note("Chọn giờ sinh để lập lá số. Không rõ giờ thì lá số không chính xác.")
@@ -66,12 +77,15 @@ fun TuViLaSoScreen() {
     val saoLuu = remember(ls, namXem) { TuVi.saoLuu(ls, namXem) }
     val cachCuc = remember(ls) { TuVi.cachCuc(ls) }
     val dvNay = dv.firstOrNull { han.tuoiMu in it.tuTuoi..it.denTuoi }
+    var toanManHinh by rememberSaveable { mutableStateOf(AppHooks.fullChart) }
     var chon by rememberSaveable(ls.cungMenh, p.year) { mutableIntStateOf(ls.cungMenh) }
 
     Section("Lá số Tử Vi") {
+        Button(onClick = { toanManHinh = true }, modifier = Modifier.fillMaxWidth()) { Text("Xem toàn màn hình, phóng to") }
         LaSoGrid(ls, chon, han.luuNienViTri, dvNay?.viTri ?: -1) { chon = it }
         Note("Bấm vào một cung để xem đủ các sao. Viền đậm: cung Mệnh. ● năm xem (lưu niên), ◆ đại vận hiện tại.")
     }
+    if (toanManHinh) LaSoToanManHinh(ls, chon, han.luuNienViTri, dvNay?.viTri ?: -1, { chon = it }) { toanManHinh = false }
     CungDetail(ls, chon)
 
     Section("Đại vận (10 năm)") {
@@ -151,6 +165,60 @@ fun TuViLaSoScreen() {
 
 private fun quanHe(s: String) = when (s) { "dong-cung" -> "Cùng cung"; "xung-chieu" -> "Xung chiếu"; "tam-hop" -> "Tam hợp"; else -> null }
 
+/** Lá số phủ kín màn hình: chụm hai ngón hoặc bấm − + để phóng to, kéo để di chuyển, chạm một cung để xem các sao bằng chữ lớn. */
+@Composable
+private fun LaSoToanManHinh(ls: TuVi.LaSo, chon: Int, luuNien: Int, daiVan: Int, onPick: (Int) -> Unit, onClose: () -> Unit) {
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var keo by remember { mutableStateOf(Offset.Zero) }
+    var khung by remember { mutableStateOf(IntSize.Zero) }
+    var chiTiet by remember { mutableStateOf(false) }
+    fun dat(z: Float, k: Offset) {
+        zoom = z.coerceIn(1f, 4f)
+        // không kéo lá số ra khỏi khung
+        val x = khung.width * (zoom - 1f); val y = khung.height * (zoom - 1f)
+        keo = Offset(k.x.coerceIn(-x, 0f), k.y.coerceIn(-y, 0f))
+    }
+    fun phong(he: Float, tam: Offset) {
+        val z = (zoom * he).coerceIn(1f, 4f)
+        dat(z, tam - (tam - keo) * (z / zoom))
+    }
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Lá số Tử Vi", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    val giua = Offset(khung.width / 2f, khung.height / 2f)
+                    TextButton(onClick = { phong(1 / 1.4f, giua) }, enabled = zoom > 1f) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                    TextButton(onClick = { phong(1.4f, giua) }, enabled = zoom < 4f) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                    TextButton(onClick = onClose) { Text("Đóng") }
+                }
+                Box(
+                    Modifier.weight(1f).fillMaxWidth().clipToBounds().onSizeChanged { khung = it }
+                        .pointerInput(Unit) { detectTransformGestures { tam, di, he, _ -> phong(he, tam); dat(zoom, keo + di) } },
+                ) {
+                    Box(Modifier.fillMaxSize().graphicsLayer {
+                        transformOrigin = TransformOrigin(0f, 0f); scaleX = zoom; scaleY = zoom; translationX = keo.x; translationY = keo.y
+                    }, contentAlignment = Alignment.Center) {
+                        LaSoGrid(ls, chon, luuNien, daiVan) { onPick(it); chiTiet = true }
+                    }
+                }
+                if (chiTiet) Column(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+                    HorizontalDivider()
+                    Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val c = ls.cung[chon]
+                        Text("Cung ${c.tenCung} · ${c.canChi}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { chiTiet = false }) { Text("Ẩn") }
+                    }
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val ty = MaterialTheme.typography
+                        MaterialTheme(typography = ty.copy(bodyMedium = ty.bodyLarge.copy(fontSize = 17.sp), bodySmall = ty.bodyMedium)) { CungNoiDung(ls, chon) }
+                    }
+                } else Note("Chụm hai ngón để phóng to, kéo để di chuyển, chạm một cung để xem các sao.", Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+            }
+        }
+    }
+}
+
 @Composable
 private fun LaSoGrid(ls: TuVi.LaSo, chon: Int, luuNien: Int, daiVan: Int, onPick: (Int) -> Unit) {
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -185,7 +253,7 @@ private fun Center(ls: TuVi.LaSo, modifier: Modifier) {
             ls.tenCuc,
             "Mệnh ${TuVi.CHI[ls.cungMenh]} · Thân cư ${ls.cung[ls.cungThan].tenCung}",
         )
-        c.forEach { Text(it, fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 14.sp) }
+        c.forEach { Text(it, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 15.sp) }
     }
 }
 
@@ -204,36 +272,41 @@ private fun CungCell(ls: TuVi.LaSo, pos: Int, chon: Int, luuNien: Int, daiVan: I
         Text(buildAnnotatedString {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = cs.primary)) { append(c.tenCung) }
             if (c.laThan) withStyle(SpanStyle(color = cs.secondary, fontWeight = FontWeight.Bold)) { append(" ·Thân") }
-        }, fontSize = 10.sp, lineHeight = 12.sp)
+        }, fontSize = 11.sp, lineHeight = 13.sp)
         Text(buildAnnotatedString {
             append(c.canChi)
             if (pos == luuNien) append(" ●")
             if (pos == daiVan) append(" ◆")
-        }, fontSize = 9.sp, color = cs.onSurfaceVariant, lineHeight = 11.sp)
+        }, fontSize = 10.sp, color = cs.onSurfaceVariant, lineHeight = 12.sp)
         if (c.tuan || c.triet) Text(listOfNotNull("Tuần".takeIf { c.tuan }, "Triệt".takeIf { c.triet }).joinToString(" "),
-            fontSize = 9.sp, color = cs.error, lineHeight = 11.sp)
+            fontSize = 10.sp, color = cs.error, lineHeight = 12.sp)
         val chinh = c.chinhTinh()
-        if (chinh.isEmpty()) Text("(vô chính diệu)", fontSize = 9.sp, color = cs.onSurfaceVariant, lineHeight = 11.sp)
+        if (chinh.isEmpty()) Text("(vô chính diệu)", fontSize = 10.sp, color = cs.onSurfaceVariant, lineHeight = 12.sp)
         chinh.forEach { s ->
             Text(buildAnnotatedString {
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(s.ten) }
                 append(" ${mvNgan(s.mieuVuong)}")
                 if (s.tuHoa != null) withStyle(SpanStyle(color = hoaColor(s.tuHoa), fontWeight = FontWeight.Bold)) { append(" ${hoaNgan(s.tuHoa)}") }
-            }, fontSize = 10.sp, lineHeight = 12.sp, color = if (s.mieuVuong == "Hãm") cs.onSurfaceVariant else cs.onSurface)
+            }, fontSize = 11.sp, lineHeight = 13.sp, color = if (s.mieuVuong == "Hãm") cs.onSurfaceVariant else cs.onSurface)
         }
         val good = goodColor()
         c.sao.filter { it.loai == "phu-tinh" && it.nhom != "tap-dieu" }.forEach { s ->
-            Text(s.ten + (s.tuHoa?.let { " " + hoaNgan(it) } ?: ""), fontSize = 9.sp, lineHeight = 11.sp,
+            Text(s.ten + (s.tuHoa?.let { " " + hoaNgan(it) } ?: ""), fontSize = 10.sp, lineHeight = 12.sp,
                 color = if (s.nhom == "sat-tinh") cs.error else good)
         }
-        c.sao.firstOrNull { it.loai == "truong-sinh" }?.let { Text(it.ten, fontSize = 9.sp, lineHeight = 11.sp, color = cs.onSurfaceVariant) }
+        c.sao.firstOrNull { it.loai == "truong-sinh" }?.let { Text(it.ten, fontSize = 10.sp, lineHeight = 12.sp, color = cs.onSurfaceVariant) }
     }
 }
 
 @Composable
 private fun CungDetail(ls: TuVi.LaSo, pos: Int) {
     val c = ls.cung[pos]
-    Section("Cung ${c.tenCung} · ${c.canChi}" + if (c.laThan) " · Thân cư" else "") {
+    Section("Cung ${c.tenCung} · ${c.canChi}" + if (c.laThan) " · Thân cư" else "") { CungNoiDung(ls, pos) }
+}
+
+@Composable
+private fun CungNoiDung(ls: TuVi.LaSo, pos: Int) {
+    val c = ls.cung[pos]
         if (c.tuan || c.triet) Text(listOfNotNull("Tuần trung không vong".takeIf { c.tuan }, "Triệt lộ không vong".takeIf { c.triet }).joinToString(", "),
             color = MaterialTheme.colorScheme.error)
         val nhom = listOf(
@@ -256,5 +329,4 @@ private fun CungDetail(ls: TuVi.LaSo, pos: Int) {
         }
         val tp = listOf(4, 6, 8).map { (pos + it) % 12 }
         KeyValue("Tam phương tứ chính", tp.joinToString("; ") { "${ls.cung[it].tenCung} (${TuVi.CHI[it]}): ${ls.chinhTinhCua(it).ifBlank { "vô chính diệu" }}" })
-    }
 }

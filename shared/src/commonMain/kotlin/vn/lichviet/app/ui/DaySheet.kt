@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -160,16 +159,16 @@ fun DaySheet(jd: Int, todayJd: Int, onChange: (Int) -> Unit, modifier: Modifier 
             Modifier.widthIn(max = 380.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = { onChange(shown - 1) }) { Text("‹", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary) }
+            NutMuiTen(false, "Ngày trước") { onChange(shown - 1) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 val sd = remember(shown) { dayOf(shown) }
                 vn.lichviet.tools.WeatherChip(sd.solarYear, sd.solarMonth, sd.solarDay, shown == todayJd)
             }
-            IconButton(onClick = { onChange(shown + 1) }) { Text("›", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary) }
+            NutMuiTen(true, "Ngày sau") { onChange(shown + 1) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("giay" to "Tờ giấy · châm ngôn", "tranh" to "Tờ tranh").forEach { (k, label) ->
-                FilterChip(selected = style == k, onClick = {
+                ChonChip(selected = style == k, onClick = {
                     style = k; prefs.put("sheetStyle" to k)
                 }, label = { Text(label) })
             }
@@ -223,7 +222,7 @@ private fun PaperSheet(d: DayInfo, today: Boolean) {
         ) {
             Text("❝ ${TucNgu.forJd(d.jd)} ❞", fontFamily = serif, fontStyle = FontStyle.Italic, fontSize = 15.sp, lineHeight = 22.sp,
                 color = Color(0xFF4A2A1A), textAlign = TextAlign.Center)
-            Text("— Tục ngữ, ca dao Việt Nam", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8A7A6A),
+            Text("— Tục ngữ, ca dao Việt Nam", style = MaterialTheme.typography.labelSmall, color = Color(0xFF6E5F50),
                 modifier = Modifier.padding(top = 4.dp))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -231,9 +230,9 @@ private fun PaperSheet(d: DayInfo, today: Boolean) {
                 Modifier.width(108.dp).border(1.5.dp, brand, RoundedCornerShape(8.dp)).padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(lunarHead(d), fontSize = 11.sp, color = brand, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Text(lunarHead(d), fontSize = 12.sp, color = brand, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 Text("${d.lunarDay}", fontFamily = serif, fontSize = 36.sp, lineHeight = 40.sp, color = brand)
-                Text(if (d.lunarDay <= 10) "Mùng ${d.lunarDay}" else "Ngày ${d.lunarDay}", fontSize = 11.sp, color = brand)
+                Text(if (d.lunarDay <= 10) "Mùng ${d.lunarDay}" else "Ngày ${d.lunarDay}", fontSize = 12.sp, color = brand)
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -245,14 +244,14 @@ private fun PaperSheet(d: DayInfo, today: Boolean) {
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
         val good = d.hoangDao
         Text("${if (good) "Hoàng đạo" else "Hắc đạo"} · ${d.than12} · Trực ${d.truc}", fontWeight = FontWeight.Bold,
-            color = if (good) Color(0xFF2E7D4F) else Color(0xFF8A5A12), textAlign = TextAlign.Center,
+            color = if (good) Color(0xFF27693F) else Color(0xFF7A4E0C), textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().background(if (good) Color(0xFFE7F2EA) else Color(0xFFF6E9D6)).padding(vertical = 7.dp))
     }
 }
 
 @Composable
 private fun CC(k: String, v: String) {
-    Row { Text(k, color = Color(0xFF8A7A6A), fontSize = 13.sp, modifier = Modifier.width(46.dp)); Text(v, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2B211A)) }
+    Row { Text(k, color = Color(0xFF6E5F50), fontSize = 14.sp, modifier = Modifier.width(46.dp)); Text(v, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2B211A)) }
 }
 
 @Composable
@@ -270,7 +269,7 @@ private fun PaintingSheet(d: DayInfo, today: Boolean) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x8C140C0A), Color(0x26140C0A), Color(0x99140C0A)))))
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text("THÁNG ${d.solarMonth} · ${d.solarYear}", color = pink, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                if (today) Text("Hôm nay", fontSize = 11.sp, color = Color(0xFF1C1513),
+                if (today) Text("Hôm nay", fontSize = 12.sp, color = Color(0xFF1C1513),
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFE8867A)).padding(horizontal = 8.dp))
             }
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -284,14 +283,14 @@ private fun PaintingSheet(d: DayInfo, today: Boolean) {
                 Modifier.width(108.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF8E2320)).padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(lunarHead(d).uppercase(), fontSize = 10.sp, color = Color(0xFFF7E3C8), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(lunarHead(d).uppercase(), fontSize = 12.sp, color = Color(0xFFF7E3C8), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text("${d.lunarDay}", fontFamily = FontFamily.Serif, fontSize = 36.sp, lineHeight = 40.sp, color = Color(0xFFF0C24A))
-                Text(if (d.lunarDay <= 10) "MÙNG ${d.lunarDay}" else "NGÀY ${d.lunarDay}", fontSize = 10.sp, color = Color(0xFFF7E3C8))
+                Text(if (d.lunarDay <= 10) "MÙNG ${d.lunarDay}" else "NGÀY ${d.lunarDay}", fontSize = 12.sp, color = Color(0xFFF7E3C8))
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 listOf("Năm" to d.yearCanChi, "Tháng" to d.monthCanChi, "Ngày" to d.dayCanChi, "Tiết" to d.tietKhiCurrent).forEach { (k, v) ->
-                    Row { Text(k, color = Color(0xFFB9A898), fontSize = 13.sp, modifier = Modifier.width(46.dp)); Text(v, color = Color(0xFFFFF3E4), fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                    Row { Text(k, color = Color(0xFFB9A898), fontSize = 14.sp, modifier = Modifier.width(46.dp)); Text(v, color = Color(0xFFFFF3E4), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -311,7 +310,7 @@ private fun PaintingSheet(d: DayInfo, today: Boolean) {
 @Composable
 private fun GiapRow(d: DayInfo, dark: Boolean) {
     val yearChi = (d.lunarYear + 8) % 12
-    val label = if (dark) Color(0xFFB9A898) else Color(0xFF8A7A6A)
+    val label = if (dark) Color(0xFFB9A898) else Color(0xFF6E5F50)
     val value = if (dark) Color(0xFFFFF3E4) else Color(0xFF2B211A)
     val tile = if (dark) Color(0xFF2A201C) else Color(0xFFF3EAD6)
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -320,9 +319,9 @@ private fun GiapRow(d: DayInfo, dark: Boolean) {
                 GiapImage(chi, 52.dp)
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text(k, fontSize = 11.sp, color = label)
+                    Text(k, fontSize = 12.sp, color = label)
                     Text(GIAP_TEN[chi], fontSize = 14.sp, fontWeight = FontWeight.Bold, color = value)
-                    Text(cc, fontSize = 11.sp, color = label)
+                    Text(cc, fontSize = 12.sp, color = label)
                 }
             }
         }

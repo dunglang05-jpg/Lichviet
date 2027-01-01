@@ -55,6 +55,13 @@ final class NhacViecWidget: XCTestCase {
         search.tap()
         search.typeText("Lich Viet")
         try shot("w2-tim")
+        // Hệ thống có thể cần thêm thời gian để nhận widget mới cài: xóa rồi gõ lại.
+        for _ in 0..<4 where home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists {
+            Thread.sleep(forTimeInterval: 8)
+            home.buttons["Clear text"].tap()
+            search.typeText("Lich Viet")
+            Thread.sleep(forTimeInterval: 2)
+        }
         let cell = home.cells.matching(NSPredicate(format: "label CONTAINS 'Lịch Việt'")).firstMatch
         let muc = cell.waitForExistence(timeout: 5) ? cell : home.staticTexts["Lịch Việt"].firstMatch
         guard muc.waitForExistence(timeout: 5) else {

@@ -54,6 +54,16 @@ final class ChupManHinh: XCTestCase {
         }
     }
 
+    /// Lá số tử vi toàn màn hình: mở, chạm một cung, phóng to.
+    func testLaSoToanManHinh() throws {
+        app.launchEnvironment["LV_MO"] = "LA_SO_TU_VI"
+        app.launchEnvironment["LV_LASO"] = "1"
+        app.launch()
+        try shot("t30")
+        tap(0.12, 0.5); try shot("t31")
+        app.pinch(withScale: 2, velocity: 1); try shot("t32")
+    }
+
     func testManHinh() throws {
         app.launch()
         Thread.sleep(forTimeInterval: 5)

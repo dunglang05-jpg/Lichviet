@@ -9,21 +9,24 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import vn.lichviet.ui.beVietnamFont
 
 /** Be Vietnam Pro – font chữ do người Việt thiết kế, hiển thị dấu tiếng Việt rõ ràng. */
 val BeVietnam = beVietnamFont()
 
 private val base = Typography()
+
+/** Cỡ chữ lớn hơn mặc định của Material một bậc: chữ chính 15–17, chữ phụ 13, không chữ nào dưới 12. Vẫn theo cỡ chữ của hệ thống. */
 val LichTypography = Typography(
     displayLarge = base.displayLarge.copy(fontFamily = BeVietnam), displayMedium = base.displayMedium.copy(fontFamily = BeVietnam),
     displaySmall = base.displaySmall.copy(fontFamily = BeVietnam), headlineLarge = base.headlineLarge.copy(fontFamily = BeVietnam),
     headlineMedium = base.headlineMedium.copy(fontFamily = BeVietnam), headlineSmall = base.headlineSmall.copy(fontFamily = BeVietnam),
-    titleLarge = base.titleLarge.copy(fontFamily = BeVietnam, fontWeight = FontWeight.Bold), titleMedium = base.titleMedium.copy(fontFamily = BeVietnam),
-    titleSmall = base.titleSmall.copy(fontFamily = BeVietnam), bodyLarge = base.bodyLarge.copy(fontFamily = BeVietnam),
-    bodyMedium = base.bodyMedium.copy(fontFamily = BeVietnam), bodySmall = base.bodySmall.copy(fontFamily = BeVietnam),
-    labelLarge = base.labelLarge.copy(fontFamily = BeVietnam), labelMedium = base.labelMedium.copy(fontFamily = BeVietnam),
-    labelSmall = base.labelSmall.copy(fontFamily = BeVietnam),
+    titleLarge = base.titleLarge.copy(fontFamily = BeVietnam, fontWeight = FontWeight.Bold, fontSize = 21.sp), titleMedium = base.titleMedium.copy(fontFamily = BeVietnam, fontSize = 17.sp),
+    titleSmall = base.titleSmall.copy(fontFamily = BeVietnam), bodyLarge = base.bodyLarge.copy(fontFamily = BeVietnam, fontSize = 16.sp, lineHeight = 24.sp),
+    bodyMedium = base.bodyMedium.copy(fontFamily = BeVietnam, fontSize = 15.sp, lineHeight = 22.sp), bodySmall = base.bodySmall.copy(fontFamily = BeVietnam, fontSize = 13.sp, lineHeight = 19.sp),
+    labelLarge = base.labelLarge.copy(fontFamily = BeVietnam), labelMedium = base.labelMedium.copy(fontFamily = BeVietnam, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.2.sp),
+    labelSmall = base.labelSmall.copy(fontFamily = BeVietnam, fontSize = 12.sp, lineHeight = 17.sp, letterSpacing = 0.2.sp),
 )
 
 /** Giao diện đang dùng, để màn hình lấy màu tốt/xấu, tên nhóm... */

@@ -25,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -59,12 +58,13 @@ fun ToolsScreen(todayJd: Int, onOpenDay: (Int) -> Unit, onSettings: () -> Unit =
         ToolPage(open, todayJd, onOpenDay, onBack = { openName = null }, modifier = modifier)
         return
     }
+    val ctx = appContext()
     Column(modifier) {
       val spec = vn.lichviet.ui.theme.LocalLich.current
       AppHeader("Tiện ích", spec?.let { "${it.name} · ${it.variant}" }, onSettings = onSettings)
       Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 16.dp)) {
         ProfileCard()
-        ToolGrid { openName = it.name }
+        ToolGrid { ghiGanDay(ctx, it); openName = it.name }
         ConverterSection(todayJd, onOpenDay)
         FinderSection(todayJd, onOpenDay)
       }
@@ -125,11 +125,11 @@ private fun FinderSection(todayJd: Int, onOpenDay: (Int) -> Unit) {
     val result = remember(activity, days) { GoodDayFinder.find(activity, t.solarDay, t.solarMonth, t.solarYear, days, 30) }
     Section("Tìm ngày tốt theo việc") {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(Activity.entries) { a -> FilterChip(selected = a == activity, onClick = { activity = a }, label = { Text(a.label, maxLines = 1, softWrap = false) }) }
+            items(Activity.entries) { a -> ChonChip(selected = a == activity, onClick = { activity = a }, label = { Text(a.label, maxLines = 1, softWrap = false) }) }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(listOf(30, 90, 180, 365)) { n ->
-                FilterChip(selected = n == days, onClick = { days = n }, label = { Text("$n ngày", maxLines = 1, softWrap = false) })
+        HangChip {
+            listOf(30, 90, 180, 365).forEach { n ->
+                ChonChip(selected = n == days, onClick = { days = n }, label = { Text("$n ngày", maxLines = 1, softWrap = false) })
             }
         }
         if (result.isEmpty()) Text("Không tìm thấy ngày phù hợp trong khoảng này.")

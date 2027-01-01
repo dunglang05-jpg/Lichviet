@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -145,9 +144,9 @@ fun VanKhanScreen(todayJd: Int) {
         Note("Ngày, tên và địa chỉ được điền sẵn theo hồ sơ của bạn. Bấm vào tên bài để xem.")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Ngày cúng: ${LunarCalendar.jdToDate(jd).let { "${it[0]}/${it[1]}/${it[2]}" }}", Modifier.weight(1f))
-            TextButton(onClick = { jd-- }) { Text(MUI_TRAI) }
+            NutMuiTen(false, "Ngày trước") { jd-- }
             TextButton(onClick = { jd = todayJd }) { Text("Hôm nay") }
-            TextButton(onClick = { jd++ }) { Text(MUI_PHAI) }
+            NutMuiTen(true, "Ngày sau") { jd++ }
         }
         VanKhan.DATA.forEachIndexed { i, e ->
             Text(e[0], fontWeight = if (open == i) FontWeight.Bold else FontWeight.Medium,
@@ -189,11 +188,21 @@ fun FaqScreen() {
 @Composable
 fun ChonTenScreen() {
     var names by rememberSaveable { mutableStateOf("") }
+    var daXem by rememberSaveable { mutableStateOf("") }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val (dung, sai) = remember(daXem) {
+        daXem.lines().map { it.trim() }.filter { it.isNotEmpty() }.partition { n -> Numerology.nameNumber(n, 0) > 0 && n.none(Char::isDigit) }
+    }
     Section("Nhập các tên đang cân nhắc") {
-        OutlinedTextField(names, { names = it }, label = { Text("Mỗi dòng một họ tên đầy đủ") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+        OutlinedTextField(names, { names = it }, label = { Text("Mỗi dòng một họ tên đầy đủ") },
+            placeholder = { Text("Nguyễn Minh An\nNguyễn Gia Bảo") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+        Button(onClick = { daXem = names; focus.clearFocus() }, enabled = names.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Phân tích tên") }
+        if (names.isBlank()) Note("Nhập ít nhất một tên rồi bấm Phân tích tên.")
+        else if (sai.isNotEmpty()) Text("Chưa đọc được: ${sai.joinToString(", ")}. Hãy nhập tên bằng chữ cái.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         Note("Ứng dụng tính số sứ mệnh, linh hồn, nhân cách theo bảng chữ cái Pythagoras để bạn so sánh. Không có danh sách tên \"hợp mệnh\" vì chưa có nguồn chuẩn.")
     }
-    names.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { n ->
+    dung.forEach { n ->
         Section(n) {
             KeyValue("Số sứ mệnh", Numerology.nameNumber(n, 0).toString())
             KeyValue("Số linh hồn", Numerology.nameNumber(n, 1).toString())
@@ -207,7 +216,7 @@ fun LoBanScreen() {
     var type by rememberSaveable { mutableIntStateOf(0) }
     var cm by rememberSaveable { mutableStateOf("81") }
     Section("Kích thước cần đo") {
-        LoBan.TYPE.forEachIndexed { i, t -> FilterChip(type == i, { type = i }, label = { Text(t) }) }
+        LoBan.TYPE.forEachIndexed { i, t -> ChonChip(type == i, { type = i }, label = { Text(t) }) }
         OutlinedTextField(cm, { cm = it.replace(',', '.').filter { c -> c.isDigit() || c == '.' }.take(7) }, label = { Text("Kích thước (cm)") },
             singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
     }
@@ -300,7 +309,7 @@ private fun Compass(az: Float, huong: Array<String>?) {
                     val p2 = Offset(c.x + (r * cos(a)).toFloat(), c.y + (r * sin(a)).toFloat())
                     drawLine(ink, p1, p2, strokeWidth = 2f)
                     val label = BatTrach.SON_24[i]
-                    val m = tm.measure(label, TextStyle(fontSize = 10.sp, color = ink))
+                    val m = tm.measure(label, TextStyle(fontSize = 12.sp, color = ink))
                     val pt = Offset(c.x + (r * 0.81f * cos(a)).toFloat(), c.y + (r * 0.81f * sin(a)).toFloat())
                     drawText(m, topLeft = Offset(pt.x - m.size.width / 2, pt.y - m.size.height / 2))
                 }

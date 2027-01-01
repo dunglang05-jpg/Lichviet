@@ -50,7 +50,7 @@ fun CanXuongScreen() {
                     ) {
                         Text(DayInfo.CHI[i], fontWeight = FontWeight.Bold,
                             color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
-                        Text(GIO_RANGE[i], fontSize = 11.sp,
+                        Text(GIO_RANGE[i], fontSize = 12.sp,
                             color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

@@ -39,7 +39,7 @@ import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import vn.lichviet.ui.ChonChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -447,7 +447,7 @@ fun LoBanV2() {
     val type = VAT[vat].second
     Section("Vật cần đo") {
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            VAT.forEachIndexed { i, v -> FilterChip(vat == i, { vat = i }, label = { Text(v.first) }) }
+            VAT.forEachIndexed { i, v -> ChonChip(vat == i, { vat = i }, label = { Text(v.first) }) }
         }
         Text(LoBan.TYPE[type], color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 6.dp))
         Text(VAT[vat].third, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -548,7 +548,7 @@ private fun Ruler(type: Int, cm: Float, onChange: (Float) -> Unit) {
             subs.forEachIndexed { j, sn ->
                 val sx = x0 + j * sw
                 drawLine(col, Offset(sx, subY), Offset(sx, subY + subH), 2f)
-                val ms = tm.measure(sn, TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = col), maxLines = 2,
+                val ms = tm.measure(sn, TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = col), maxLines = 2,
                     overflow = TextOverflow.Ellipsis, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (sw - 6f).toInt().coerceAtLeast(1)))
                 drawText(ms, topLeft = Offset(sx + (sw - ms.size.width) / 2, subY + (subH - ms.size.height) / 2))
             }

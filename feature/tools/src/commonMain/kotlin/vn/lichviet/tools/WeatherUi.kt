@@ -144,7 +144,7 @@ fun WeatherScreen() {
                         Text(h.time.take(5), fontSize = 12.sp, color = cs.onSurfaceVariant)
                         Icon(weatherIcon(h.code, h.time.take(2).toIntOrNull() in 6..17), null, tint = cs.secondary, modifier = Modifier.size(22.dp))
                         Text(t(h.temp), fontWeight = FontWeight.SemiBold)
-                        if (h.rain > 0) Text("${h.rain}%", fontSize = 11.sp, color = Color(0xFF1E88E5))
+                        if (h.rain > 0) Text("${h.rain}%", fontSize = 12.sp, color = Color(0xFF1E88E5))
                     }
                 }
             }
@@ -170,7 +170,7 @@ fun WeatherScreen() {
                     loading = true; scope.launch { WeatherRepository.load(ctx, force = true); loading = false }
                 }) { Icon(Icons.Filled.Refresh, null, modifier = Modifier.size(18.dp)) }
             }
-            Text("Số liệu: Open-Meteo, không khí theo Copernicus CAMS · cập nhật mỗi 30 phút", fontSize = 11.sp, color = cs.onSurfaceVariant)
+            Text("Số liệu: Open-Meteo, không khí theo Copernicus CAMS · cập nhật mỗi 30 phút", fontSize = 12.sp, color = cs.onSurfaceVariant)
         }
     }
 }
@@ -219,7 +219,7 @@ private fun AirCard(a: Weather.Air) {
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(k, fontSize = 12.sp, color = cs.onSurfaceVariant)
                     Text("${v.roundToInt()}", fontWeight = FontWeight.SemiBold)
-                    Text("µg/m³", fontSize = 10.sp, color = cs.onSurfaceVariant)
+                    Text("µg/m³", fontSize = 12.sp, color = cs.onSurfaceVariant)
                 }
             }
         }
@@ -232,8 +232,8 @@ private fun AirCard(a: Weather.Air) {
                 }
             }
             Row(Modifier.fillMaxWidth()) {
-                Text(a.hours.first().first.take(5), fontSize = 11.sp, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text(a.hours.last().first.take(5), fontSize = 11.sp, color = cs.onSurfaceVariant)
+                Text(a.hours.first().first.take(5), fontSize = 12.sp, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(a.hours.last().first.take(5), fontSize = 12.sp, color = cs.onSurfaceVariant)
             }
         }
     } }

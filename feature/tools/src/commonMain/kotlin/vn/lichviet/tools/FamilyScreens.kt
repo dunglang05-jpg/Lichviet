@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -62,7 +61,12 @@ fun FamilyScreen() {
     val list by repo.members.collectAsState()
     var editing by remember { mutableStateOf<Member?>(null) }
     Section("Thành viên (${list.size})") {
-        if (list.isEmpty()) Para("Thêm ông bà, cha mẹ, anh chị em, con cái để xem tuổi, nhắc ngày giỗ và dựng gia phả.")
+        if (list.isEmpty()) Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ToolIcon(Tool.THANH_VIEN, 72)
+            Text("Chưa có ai trong danh sách", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+            Text("Thêm ông bà, cha mẹ, anh chị em, con cái để xem tuổi, nhắc ngày giỗ và dựng gia phả.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        }
         list.sortedBy { it.birthY.takeIf { y -> y > 0 } ?: 9999 }.forEach { m ->
             Column(Modifier.fillMaxWidth().clickable { editing = m }.padding(vertical = 6.dp)) {
                 Text(m.name, fontWeight = FontWeight.Bold)
@@ -97,7 +101,7 @@ private fun MemberDialog(m: Member, all: List<Member>, onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Họ tên") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(RELATIONS) { r -> FilterChip(rel == r, { rel = r }, label = { Text(r) }) }
+                    items(RELATIONS) { r -> ChonChip(rel == r, { rel = r }, label = { Text(r) }) }
                 }
                 GenderChips(male) { male = it }
                 Text("Ngày sinh dương lịch (nếu biết)", style = MaterialTheme.typography.labelMedium)
@@ -106,8 +110,8 @@ private fun MemberDialog(m: Member, all: List<Member>, onDismiss: () -> Unit) {
                 if (others.isNotEmpty()) {
                     Text("Con của (cho gia phả)", style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        item { FilterChip(parent == 0L, { parent = 0L }, label = { Text("Không") }) }
-                        items(others, key = { it.id }) { o -> FilterChip(parent == o.id, { parent = o.id }, label = { Text(o.name) }) }
+                        item { ChonChip(parent == 0L, { parent = 0L }, label = { Text("Không") }) }
+                        items(others, key = { it.id }) { o -> ChonChip(parent == o.id, { parent = o.id }, label = { Text(o.name) }) }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

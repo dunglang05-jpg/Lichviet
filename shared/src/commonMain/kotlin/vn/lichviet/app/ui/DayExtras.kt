@@ -69,15 +69,15 @@ fun WeekStrip(jd: Int, todayJd: Int, mondayFirst: Boolean, onPick: (Int) -> Unit
     val offset = if (mondayFirst) (wd + 6) % 7 else wd
     val start = jd - offset
     val days = remember(start) { (0 until 7).map { dayOf(start + it) } }
-    val mid = days[3]
+    val mid = days[offset] // tháng của ngày đang chọn, không phải ngày giữa tuần
     ShadowCard(elevation = 5.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onPick(jd - 7) }) { Text(MUI_TRAI, maxLines = 1) }
+            NutMuiTen(false, "Tuần trước") { onPick(jd - 7) }
             Text(
                 "THÁNG ${mid.solarMonth}, ${mid.solarYear}", fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { onPick(jd + 7) }) { Text(MUI_PHAI, maxLines = 1) }
+            NutMuiTen(true, "Tuần sau") { onPick(jd + 7) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             days.forEach { d ->
@@ -100,17 +100,17 @@ fun WeekStrip(jd: Int, todayJd: Int, mondayFirst: Boolean, onPick: (Int) -> Unit
                         .clickable { onPick(d.jd) }.padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(DayInfo.THU_NGAN[d.weekday], style = MaterialTheme.typography.labelSmall, color = fg.copy(alpha = 0.8f), maxLines = 1)
+                    Text(DayInfo.THU_NGAN[d.weekday], style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1)
                     Text("${d.solarDay}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1)
                     Text(
                         if (d.lunarDay == 1) "${d.lunarDay}/${d.lunarMonth}" else "${d.lunarDay}",
                         style = MaterialTheme.typography.labelSmall, maxLines = 1,
-                        color = if (d.lunarDay == 1 && !isToday) MaterialTheme.colorScheme.error else fg.copy(alpha = 0.75f),
+                        color = if (d.lunarDay == 1 && !isToday) MaterialTheme.colorScheme.error else fg,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         val mp = remember(d.jd) { MoonPhase.of(d.solarDay, d.solarMonth, d.solarYear) }
                         MoonDisc(mp.fraction, Modifier.size(9.dp), dark = fg.copy(alpha = 0.25f), ring = fg)
-                        if (d.holidays.isNotEmpty()) Box(Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))
+                        if (d.holidays.isNotEmpty()) DauNgayLe(if (isToday) fg else MaterialTheme.colorScheme.error, 6.dp)
                     }
                 }
             }
@@ -362,7 +362,7 @@ fun TietKhiCard(d: DayInfo) {
                         .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (i == t.dayInTerm || i == 1 || i == t.termDays) Text("$i", fontSize = 9.sp, maxLines = 1,
+                    if (i == t.dayInTerm || i == 1 || i == t.termDays) Text("$i", fontSize = 12.sp, maxLines = 1,
                         color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -418,7 +418,7 @@ fun NguHanhTuoiXungCard(d: DayInfo, a: Almanac) {
                                 .background(Color(hanhColor(Almanac.HANH_CHI[idx.coerceAtLeast(0)]))),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(if (idx >= 0) DayInfo.CON_GIAP[idx] else chi, color = Color.White, fontSize = 11.sp,
+                            Text(if (idx >= 0) DayInfo.CON_GIAP[idx] else chi, color = Color.White, fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                         Spacer(Modifier.width(8.dp))

@@ -39,4 +39,7 @@ object AppHooks {
     var scheduleReminder: ((AppContext, Int) -> Unit)? = null
     /** Tên tiện ích (Tool.name) cần mở ngay khi vào ứng dụng; dùng cho kiểm thử tự động. */
     var openTool: String? = null
+
+    /** Mở sẵn lá số toàn màn hình; chỉ dùng khi chụp ảnh kiểm tra. */
+    var fullChart: Boolean = false
 }

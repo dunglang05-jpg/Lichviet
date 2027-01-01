@@ -2,6 +2,7 @@
 
 package vn.lichviet.tools
 
+import androidx.compose.foundation.layout.*
 import vn.lichviet.data.Today
 import vn.lichviet.ui.appContext
 import vn.lichviet.ui.*
@@ -23,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -112,30 +112,71 @@ fun InputBox(label: String, value: String, filled: Boolean, modifier: Modifier =
     }
 }
 
-/** Bộ chỉnh số: nhãn, nút −, giá trị, nút +. */
+/** Hàng nút chọn tự xuống dòng khi hết chỗ. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun HangChip(content: @Composable () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+}
+
+/** Bộ chỉnh số: nhãn, giá trị (bấm để gõ thẳng) và hai nút − + cao 48dp. Ô hẹp thì hai nút nằm dưới giá trị. */
 @Composable
 fun NumberStepper(label: String, value: Int, range: IntRange, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
-    Column(
+    var typing by remember { mutableStateOf(false) }
+    val minus = { onChange(if (value <= range.first) range.last else value - 1) }
+    val plus = { onChange(if (value >= range.last) range.first else value + 1) }
+    @Composable
+    fun so(m: Modifier) = Text("$value", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = m.clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Nhập số") { typing = true }.padding(vertical = 8.dp))
+    BoxWithConstraints(
         modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(top = 6.dp, bottom = 2.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("−", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clip(CircleShape).clickable { onChange(if (value <= range.first) range.last else value - 1) }.padding(horizontal = 10.dp))
-            Text("$value", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("+", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clip(CircleShape).clickable { onChange(if (value >= range.last) range.first else value + 1) }.padding(horizontal = 10.dp))
+        val hep = maxWidth < 190.dp
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (hep) so(Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                StepBtn("−", "Giảm $label", if (hep) Modifier.weight(1f) else Modifier.width(72.dp), minus)
+                if (!hep) so(Modifier.weight(1f))
+                StepBtn("+", "Tăng $label", if (hep) Modifier.weight(1f) else Modifier.width(72.dp), plus)
+            }
         }
     }
+    if (typing) NumberDialog(label, value, range, { typing = false }) { onChange(it); typing = false }
+}
+
+@Composable
+private fun StepBtn(t: String, moTa: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.height(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = moTa, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(t, fontSize = 26.sp, color = MaterialTheme.colorScheme.primary) }
+}
+
+@Composable
+private fun NumberDialog(label: String, cur: Int, range: IntRange, onDismiss: () -> Unit, onOk: (Int) -> Unit) {
+    var t by remember { mutableStateOf(cur.toString()) }
+    val v = t.toIntOrNull()?.takeIf { it in range }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(label) },
+        text = {
+            OutlinedTextField(t, { t = it.filter(Char::isDigit).take(4) }, singleLine = true, isError = v == null,
+                supportingText = { Text("Từ ${range.first} đến ${range.last}") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        },
+        confirmButton = { TextButton(enabled = v != null, onClick = { onOk(v!!) }) { Text("Xong") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
+    )
 }
 
 @Composable
 fun GenderChips(male: Boolean, onChange: (Boolean) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(male, { onChange(true) }, label = { Text("Nam") })
-        FilterChip(!male, { onChange(false) }, label = { Text("Nữ") })
+        ChonChip(male, { onChange(true) }, label = { Text("Nam") })
+        ChonChip(!male, { onChange(false) }, label = { Text("Nữ") })
     }
 }
 
@@ -229,12 +270,12 @@ fun PersonPicker(title: String, preferMe: Boolean = true, key: String = title): 
         else -> withBirth.firstOrNull { it.id.toString() == sel }?.let { Person(it.name, it.male, it.birthD, it.birthM, it.birthY) }
     }
     Section(title) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { FilterChip(sel == "me", { sel = "me" }, label = { Text(if (s.userName.isBlank()) "Tôi" else s.userName) }) }
-            items(withBirth, key = { it.id }) { mb ->
-                FilterChip(sel == mb.id.toString(), { sel = mb.id.toString() }, label = { Text(mb.name) })
+        HangChip {
+            ChonChip(sel == "me", { sel = "me" }, label = { Text(if (s.userName.isBlank()) "Tôi" else s.userName) })
+            withBirth.forEach { mb ->
+                ChonChip(sel == mb.id.toString(), { sel = mb.id.toString() }, label = { Text(mb.name) })
             }
-            item { FilterChip(sel == "other", { sel = "other" }, label = { Text("Người khác") }) }
+            ChonChip(sel == "other", { sel = "other" }, label = { Text("Người khác") })
         }
         if (sel == "me" && me == null) {
             val ctx2 = appContext()
@@ -274,7 +315,7 @@ fun Bullet(text: String, color: Color = MaterialTheme.colorScheme.onSurface) {
 fun Para(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
-fun Note(text: String) = Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun Note(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 fun Stars(n: Int, max: Int = 5) {

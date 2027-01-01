@@ -39,7 +39,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.FilterChip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import vn.lichviet.core.DayInfo
 import vn.lichviet.core.LunarCalendar
@@ -49,7 +54,7 @@ fun dayOf(jd: Int): DayInfo = LunarCalendar.jdToDate(jd).let { DayInfo.of(it[0],
 
 fun solarText(d: DayInfo) = "${DayInfo.THU[d.weekday]}, ${d.solarDay}/${d.solarMonth}/${d.solarYear}"
 
-val CardShape = RoundedCornerShape(20.dp)
+val CardShape = RoundedCornerShape(16.dp)
 
 /** Khung thẻ nổi: viền chỉ mảnh màu đối ứng, hoạ tiết của giao diện mờ ở góc phải. */
 @Composable
@@ -61,12 +66,12 @@ fun ShadowCard(
 ) {
     val spec = LocalLich.current
     ElevatedCard(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .22f), CardShape),
         shape = CardShape,
         colors = CardDefaults.elevatedCardColors(containerColor = container),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = elevation),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = minOf(elevation, 2.dp)),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 
@@ -120,6 +125,14 @@ private fun Color.compositeOverSafe(c: Color): Color = androidx.compose.ui.graph
 
 @Composable
 fun KeyValue(key: String, value: String) {
+    // Giá trị dài thì đặt nhãn lên trên, chữ canh trái cho dễ đọc
+    if (key.length + value.length > 40 || '\n' in value) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+            Text(key, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         Text(key, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
@@ -128,6 +141,29 @@ fun KeyValue(key: String, value: String) {
         )
     }
 }
+
+/** Nút chọn dùng chung: mục đang chọn có dấu ✓, không chỉ khác màu. */
+@Composable
+fun ChonChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit) {
+    FilterChip(
+        selected, onClick, label,
+        leadingIcon = if (selected) ({ Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
+    )
+}
+
+/** Nút ‹ › sang trước, sang sau: vùng bấm 48dp và có tên cho trình đọc màn hình. */
+@Composable
+fun NutMuiTen(sau: Boolean, moTa: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Icon(if (sau) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft, moTa,
+            Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Dấu ngày lễ: hình thoi, để khác dấu tròn của ngày tốt cả về hình lẫn màu. */
+@Composable
+fun DauNgayLe(color: Color, size: Dp = 7.dp) =
+    Box(Modifier.size(size).graphicsLayer { rotationZ = 45f }.background(color))
 
 /** Nhãn nhỏ bo tròn; chữ dài thì xuống dòng, không cắt. */
 @Composable

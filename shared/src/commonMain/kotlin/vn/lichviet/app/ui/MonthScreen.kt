@@ -2,6 +2,7 @@
 
 package vn.lichviet.app.ui
 
+import androidx.compose.foundation.layout.*
 import vn.lichviet.ui.appContext
 import vn.lichviet.ui.*
 
@@ -43,12 +44,12 @@ import vn.lichviet.core.MonthGrid
 import vn.lichviet.core.MoonPhase
 import vn.lichviet.data.SettingsRepository
 
-/** Lịch tháng có âm lịch, chấm ngày tốt (xanh) và ngày lễ (cam). */
+/** Lịch tháng có âm lịch, dấu tròn ngày tốt (xanh) và hình thoi ngày lễ (đỏ). */
 @Composable
 fun MonthScreen(selectedJd: Int, todayJd: Int, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
     val sel = remember(selectedJd) { dayOf(selectedJd) }
-    var month by rememberSaveable { mutableIntStateOf(sel.solarMonth) }
-    var year by rememberSaveable { mutableIntStateOf(sel.solarYear) }
+    var month by rememberSaveable(selectedJd) { mutableIntStateOf(sel.solarMonth) }
+    var year by rememberSaveable(selectedJd) { mutableIntStateOf(sel.solarYear) }
     val ctx = appContext()
     val settings by SettingsRepository.get(ctx).settings.collectAsState()
     val grid = remember(month, year, settings.mondayFirst) { MonthGrid(month, year, settings.mondayFirst) }
@@ -83,10 +84,10 @@ fun MonthScreen(selectedJd: Int, todayJd: Int, onPick: (Int) -> Unit, modifier: 
         }
         ShadowCard(elevation = 6.dp) {
         Row(Modifier.fillMaxWidth()) {
-            heads.forEach { Text(it, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            heads.forEach { Text(it, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         }
         for (r in 0 until 6) {
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 for (c in 0 until 7) {
                     val i = r * 7 + c
                     val d = grid.cells[i]
@@ -100,31 +101,29 @@ fun MonthScreen(selectedJd: Int, todayJd: Int, onPick: (Int) -> Unit, modifier: 
                     }
                     val fg = when {
                         isToday -> MaterialTheme.colorScheme.onPrimary
-                        !inMonth -> MaterialTheme.colorScheme.outline
+                        !inMonth -> MaterialTheme.colorScheme.onSurfaceVariant
                         d.weekday == 0 || d.holidays.any { it.major } -> MaterialTheme.colorScheme.error
                         else -> MaterialTheme.colorScheme.onSurface
                     }
                     val border = when {
+                        !inMonth && !isToday && !isSel -> Color.Transparent
                         isToday || isSel -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (inMonth) .7f else .3f)
+                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f)
                     }
                     Column(
-                        Modifier.weight(1f).height(70.dp).padding(2.dp).clip(RoundedCornerShape(12.dp)).background(bg)
+                        Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).padding(2.dp).clip(RoundedCornerShape(12.dp)).background(bg)
                             .border(if (isSel && !isToday) 2.dp else 1.dp, border, RoundedCornerShape(12.dp))
                             .clickable { onPick(d.jd) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text("${d.solarDay}", color = fg, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, lineHeight = 24.sp)
+                        Text("${d.solarDay}", color = fg, fontWeight = if (inMonth) FontWeight.ExtraBold else FontWeight.Normal, fontSize = 21.sp, lineHeight = 24.sp)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(if (d.lunarDay == 1) "${d.lunarDay}/${d.lunarMonth}" else "${d.lunarDay}", color = fg.copy(alpha = .8f), fontSize = 11.sp)
-                            val dot = when {
-                                !inMonth -> Color.Transparent
-                                d.holidays.isNotEmpty() -> MaterialTheme.colorScheme.secondary
-                                d.score >= 4 -> goodColor()
-                                else -> Color.Transparent
+                            Text(if (d.lunarDay == 1) "${d.lunarDay}/${d.lunarMonth}" else "${d.lunarDay}", color = fg, fontSize = 12.sp, lineHeight = 15.sp)
+                            if (inMonth) when {
+                                d.holidays.isNotEmpty() -> DauNgayLe(if (isToday) fg else MaterialTheme.colorScheme.error)
+                                d.score >= 4 -> Box(Modifier.size(6.dp).clip(CircleShape).background(if (isToday) fg else goodColor()))
                             }
-                            Box(Modifier.size(5.dp).clip(CircleShape).background(dot))
                         }
                         val mp = remember(d.jd) { MoonPhase.of(d.solarDay, d.solarMonth, d.solarYear) }
                         MoonDisc(mp.fraction, Modifier.padding(top = 2.dp).size(10.dp), dark = fg.copy(alpha = 0.22f), ring = fg)
@@ -132,8 +131,7 @@ fun MonthScreen(selectedJd: Int, todayJd: Int, onPick: (Int) -> Unit, modifier: 
                 }
             }
         }
-        Text("● ngày tốt   ● ngày lễ   · chạm một ngày để xem chi tiết", style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        ChuThich()
         }
         SectionTitle("Ngày lễ trong tháng $month", modifier = Modifier.padding(start = 20.dp, top = 10.dp, bottom = 2.dp))
         if (monthHolidays.isEmpty()) Text("Không có ngày lễ.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
@@ -150,4 +148,24 @@ fun MonthScreen(selectedJd: Int, todayJd: Int, onPick: (Int) -> Unit, modifier: 
             }
         }
     }
+}
+
+/** Chú thích ký hiệu trên tờ tháng. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChuThich() {
+    val cs = MaterialTheme.colorScheme
+    val o = RoundedCornerShape(4.dp)
+    @Composable
+    fun muc(chu: String, dau: @Composable () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        dau()
+        Text(chu, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+    }
+    FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        muc("hôm nay") { Box(Modifier.size(14.dp).clip(o).background(cs.primary)) }
+        muc("đang chọn") { Box(Modifier.size(14.dp).clip(o).background(cs.primaryContainer).border(2.dp, cs.primary, o)) }
+        muc("ngày lễ") { DauNgayLe(cs.error) }
+        muc("ngày tốt") { Box(Modifier.size(7.dp).clip(CircleShape).background(goodColor())) }
+    }
+    Text("Chạm một ngày để xem chi tiết", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
 }

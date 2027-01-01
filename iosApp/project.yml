@@ -42,6 +42,8 @@ targets:
         ARCHS: arm64
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: $(inherited) -framework LichVietShared
+        # Máy ảo không ký: gắn thẳng quyền App Group vào tệp chạy để thử widget đọc dữ liệu chung. Không dùng cho iPhone thật.
+        "OTHER_LDFLAGS[sdk=iphonesimulator*]": $(inherited) -framework LichVietShared -Wl,-sectcreate,__TEXT,__entitlements,$(SRCROOT)/may-ao.entitlements
     preBuildScripts:
       - name: Biên dịch mã Kotlin dùng chung
         basedOnDependencyAnalysis: false
@@ -77,6 +79,8 @@ targets:
         ARCHS: arm64
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../core/data/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: $(inherited) -framework LichVietData
+        # Máy ảo không ký: gắn thẳng quyền App Group vào tệp chạy để thử widget đọc dữ liệu chung. Không dùng cho iPhone thật.
+        "OTHER_LDFLAGS[sdk=iphonesimulator*]": $(inherited) -framework LichVietData -Wl,-sectcreate,__TEXT,__entitlements,$(SRCROOT)/may-ao.entitlements
     preBuildScripts:
       - name: Biên dịch lịch và dữ liệu dùng chung
         basedOnDependencyAnalysis: false

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,25 +98,25 @@ fun EventsScreen(todayJd: Int, onOpenDay: (Int) -> Unit, modifier: Modifier = Mo
                     }
                 }
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text("Ngày lễ theo tháng", maxLines = 1) })
-                    FilterChip(selected = tab == 1, onClick = { tab = 1 }, label = { Text("Của tôi (${mine.size})", maxLines = 1) })
+                    ChonChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text("Ngày lễ theo tháng", maxLines = 1) })
+                    ChonChip(selected = tab == 1, onClick = { tab = 1 }, label = { Text("Của tôi (${mine.size})", maxLines = 1) })
                 }
             }
             if (tab == 0) {
                 item {
                     // Chọn năm + tháng
                     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { year-- }) { Text(MUI_TRAI) }
+                        NutMuiTen(false, "Năm trước") { year-- }
                         Text("Năm $year", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        TextButton(onClick = { year++ }) { Text(MUI_PHAI) }
+                        NutMuiTen(true, "Năm sau") { year++ }
                     }
                     val listState = rememberLazyListState()
                     LaunchedEffect(Unit) { listState.scrollToItem((month - 3).coerceAtLeast(0)) }
                     LazyRow(state = listState, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items((1..12).toList()) { m ->
                             val count = yearList.count { (it[2] as Int) == m }
-                            FilterChip(
+                            ChonChip(
                                 selected = m == month, onClick = { month = m },
                                 label = { Text("Tháng $m · $count", maxLines = 1, softWrap = false) },
                             )

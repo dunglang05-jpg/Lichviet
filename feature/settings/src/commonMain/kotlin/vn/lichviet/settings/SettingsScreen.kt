@@ -35,8 +35,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -89,7 +91,7 @@ private fun ThemeCard(id: Int, selected: Boolean, modifier: Modifier, onClick: (
         a1, Color.White, a2, Color.White, Color.Unspecified, Color.Unspecified, Themes.PATTERNS[id], a1, .2f)
     Column(
         modifier.clip(RoundedCornerShape(16.dp))
-            .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
     ) {
         Box(Modifier.fillMaxWidth().height(26.dp).background(a1))
@@ -100,7 +102,9 @@ private fun ThemeCard(id: Int, selected: Boolean, modifier: Modifier, onClick: (
                 Box(Modifier.size(14.dp).clip(CircleShape).background(a2))
                 Spacer(Modifier.width(8.dp))
                 Text(Themes.NAMES[id], color = if (dark) Color(0xFFF5EFE6) else Color(0xFF1E1A16),
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f))
+                if (selected) Icon(Icons.Filled.CheckCircle, "Đang dùng", Modifier.size(20.dp), tint = if (dark) Color(0xFFF5EFE6) else Color(0xFF1E1A16))
             }
         }
     }
@@ -113,6 +117,7 @@ private fun ThemeSection() {
     val s by repo.settings.collectAsState()
     val current = LocalLich.current
     Section("Giao diện") {
+        current?.let { Text("Đang dùng: ${it.name} · ${it.variant}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary) }
         Themes.GROUP_ORDER.forEach { group ->
             Text(group.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -166,9 +171,9 @@ private fun SettingsSection() {
         SwitchRow("Nhắc trước ngày lễ lớn", s.remindHolidays) { v -> repo.update { it.copy(remindHolidays = v) } }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text("Giờ thông báo", Modifier.weight(1f))
-            TextButton(onClick = { setHour(ctx, repo, (s.notifyHour + 23) % 24) }) { Text("−") }
+            TextButton(onClick = { setHour(ctx, repo, (s.notifyHour + 23) % 24) }) { Text("−", style = MaterialTheme.typography.titleLarge) }
             Text("${pad2(s.notifyHour)}:00", fontWeight = FontWeight.Bold)
-            TextButton(onClick = { setHour(ctx, repo, (s.notifyHour + 1) % 24) }) { Text("+") }
+            TextButton(onClick = { setHour(ctx, repo, (s.notifyHour + 1) % 24) }) { Text("+", style = MaterialTheme.typography.titleLarge) }
         }
         AppHooks.refreshWidgets?.let { refresh -> Button(onClick = { refresh(ctx) }) { Text("Làm mới widget") } }
     }
