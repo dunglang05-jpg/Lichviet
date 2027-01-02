@@ -1,18 +1,29 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    `java-library`
+    alias(libs.plugins.kotlin.multiplatform)
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+// Lõi tính toán dùng chung cho Android (đích jvm) và iOS.
+kotlin {
+    jvm {
+        withJava()
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        jvmTest.dependencies {
+            implementation(libs.junit)
+        }
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-}
-
-dependencies {
-    // Bát tự (tứ trụ, thập thần, tàng can, đại vận): https://github.com/6tail/lunar-java – giấy phép MIT
-    api("cn.6tail:lunar:1.7.7")
-    testImplementation(libs.junit)
+    options.release.set(17)
 }

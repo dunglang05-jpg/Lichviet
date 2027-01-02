@@ -1,0 +1,134 @@
+name: Kiểm tra nhánh iOS
+
+# Chỉ kiểm tra, không đăng bản phát hành.
+on:
+  push:
+    branches: [ ios-kmp ]
+  workflow_dispatch:
+
+concurrency:
+  group: kiem-tra-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kiem-thu-ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Kiểm thử lõi và dữ liệu trên máy ảo iPhone
+        run: ./gradlew :core:lunar:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test --continue --stacktrace
+
+  man-hinh-ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Thử thông báo và widget trên máy ảo iPhone
+        run: tools/ios/chup-man-hinh.sh NhacViecWidget
+      - name: Nhật ký widget của hệ thống
+        if: failure()
+        run: |
+          xcrun simctl spawn booted log show --last 6m --style compact --predicate '(process == "chronod" OR process == "LichVietWidget" OR process == "runningboardd" OR process == "amfid" OR process == "containermanagerd") AND eventMessage CONTAINS[c] "lichviet"' | cut -c1-400 | grep -iE "error|fail|denied|invalid|crash|entitle|descriptor|exit" | tail -60
+          ls ~/Library/Logs/DiagnosticReports | tail -20
+          for f in ~/Library/Logs/DiagnosticReports/LichViet*; do [ -f "$f" ] && head -c 6000 "$f"; done; true
+      - name: Mở từng màn hình trên máy ảo iPhone
+        if: success() || failure()
+        run: tools/ios/chup-man-hinh.sh ChupManHinh
+      - name: Ghép ảnh
+        if: always()
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pillow
+          /tmp/v/bin/python tools/ci/ghep-anh.py build/ios/anh build/ios/anh/tat-ca.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anh-man-hinh-iphone
+          path: build/ios/anh
+
+  ipa-ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Xuất IPA chưa ký
+        run: tools/ios/xuat-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LichViet-IPA-chua-ky
+          path: build/ios/*.ipa
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Kiểm thử lõi và dữ liệu trên JVM
+        run: ./gradlew :core:lunar:jvmTest :core:data:testDebugUnitTest --stacktrace
+      - name: Build bản Android
+        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LichViet-thu-nghiem
+          path: app/build/outputs/apk/**/*.apk
+
+  chay-android:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: LichViet-thu-nghiem
+          path: moi
+      - name: Tải bản đang phát hành để so sánh
+        run: curl -fsSL -o cu.apk https://github.com/${{ github.repository }}/releases/download/latest/LichViet.apk
+      - name: Cho phép máy ảo dùng KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb shell settings put global auto_time_zone 0
+            tools/ci/chup-man-hinh.sh cu.apk anh/cu
+            tools/ci/chup-man-hinh.sh moi/release/app-release.apk anh/moi
+            tools/ci/mo-nhieu-lan.sh 10 cu.apk moi/release/app-release.apk
+      - name: So ảnh hai bản
+        run: |
+          pip install -q pillow
+          python tools/ci/so-anh.py anh/cu anh/moi anh/so-sanh.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anh-man-hinh-android
+          path: anh

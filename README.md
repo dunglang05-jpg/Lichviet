@@ -19,7 +19,7 @@ Hoặc mở bằng Android Studio → *Build › Build APK(s)*.
 ## Cấu trúc module
 
 ```
-core/lunar        Java thuần, không phụ thuộc Android – thuật toán & dữ liệu
+core/lunar        Kotlin dùng chung Android và iOS – thuật toán & dữ liệu
   LunarCalendar     đổi dương ⇄ âm (thuật toán thiên văn Hồ Ngọc Đức, UTC+7), tháng nhuận
   DayInfo           can chi, tiết khí, trực (theo tháng tiết khí), 12 thần (hoàng/hắc đạo), 28 sao,
                     giờ hoàng đạo, nên/kỵ, điểm ngày 1–5
@@ -35,21 +35,26 @@ core/lunar        Java thuần, không phụ thuộc Android – thuật toán &
   GoodDayFinder     tìm ngày thuận tiện cho một việc (Trực + ngày kỵ + sao xấu kỵ riêng việc đó)
   Countdown         đếm ngược Tết, ngày âm/dương lặp hằng năm
   MonthGrid         lưới 6×7 cho lịch tháng & widget
+shared            màn hình lịch, khung điều hướng; iOS lấy framework LichVietShared từ đây
+core/ui, feature/tools, feature/settings   giao diện dùng chung (Compose Multiplatform)
+                  commonMain = dùng chung, androidMain / iosMain = phần riêng từng máy
 core/data         sự kiện người dùng (âm/dương, lặp năm, nhắc trước), cài đặt, "hôm nay" giờ VN
 feature/reminder  thông báo mỗi sáng, nhắc mùng 1/rằm, lễ lớn, sự kiện cá nhân (WorkManager)
+iosApp            vỏ iPhone; LichVietWidget = 4 widget iPhone (lịch tính ngay trong widget, thời tiết và sự kiện lấy qua
+                  App Group nếu chứng chỉ ký có); nhắc việc iPhone đặt sẵn tối đa 60 thông báo mỗi lần mở (IosApp.kt)
 feature/widget    3 widget: Ngày (2×2), Chi tiết ngày (4×2), Tháng (4×4); tự cập nhật nửa đêm
 app               điều hướng + màn hình tạm: Ngày · Tháng · Trăng · Sự kiện · Tiện ích
 ```
 
-Phụ thuộc chỉ đi một chiều: `app → feature/* → core/data → core/lunar`.
+Phụ thuộc chỉ đi một chiều: `app → shared → feature/* → core/ui → core/data → core/lunar`.
 
 ## Mở rộng sau này
 
-- **Thêm việc cần xem ngày**: thêm một dòng vào `Activity.java`.
-- **Thêm ngày lễ**: thêm vào mảng `SOLAR`/`LUNAR` trong `Holidays.java`.
+- **Thêm việc cần xem ngày**: thêm một dòng vào `Activity.kt`.
+- **Thêm ngày lễ**: thêm vào mảng `SOLAR`/`LUNAR` trong `Holidays.kt`.
 - **Thêm tính năng lớn** (xem tuổi, văn khấn, la bàn, đồng bộ Google Calendar…): tạo module
   `feature/<tên>` mới, khai báo trong `settings.gradle.kts`, cho `app` phụ thuộc vào.
-- **10 giao diện**: thay `MaterialTheme` trong `MainActivity` và các file trong `app/.../ui/`;
+- **10 giao diện**: xem `core/ui/.../theme/` và các file trong `shared/.../app/ui/`;
   widget đọc `SettingsRepository.settings.themeId` để đổi màu.
 - **Lưu trữ**: `EventRepository` đang dùng SharedPreferences; có thể đổi sang Room mà giữ nguyên API.
 
@@ -75,11 +80,11 @@ Phần chưa khớp còn lại phần lớn là các ngày bộ dữ liệu bị
 
 1. `git clone https://github.com/ILamTH/du-lieu-ngay-tot-xau`
 2. Xuất lịch của app ra CSV (lớp `Dump` trong tools), chạy lần lượt `fit.py` → `derive.py` → `ky.py` → `gen_almanac.py`.
-3. `gen_almanac.py` ghi đè `core/lunar/.../AlmanacData.java`.
+3. `gen_almanac.py` ghi đè `core/lunar/.../AlmanacData.kt`.
 
 ## Kiểm thử
 
-`./gradlew :core:lunar:test` – đối chiếu Tết 2024–2027, tháng nhuận 2023/2025, can chi, trực, sao,
+`./gradlew :core:lunar:jvmTest` – đối chiếu Tết 2024–2027, tháng nhuận 2023/2025, can chi, trực, sao,
 giờ hoàng đạo, tiết khí, sao Ngọc Hạp, ngày kỵ, lục diệu, nạp âm, và kiểm tra khứ hồi
 dương→âm→dương mọi ngày 1900–2100.
 

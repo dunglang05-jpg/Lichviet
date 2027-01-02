@@ -16,6 +16,7 @@ dependencyResolutionManagement {
 rootProject.name = "LichViet"
 
 include(":app")
+include(":shared")
 include(":core:lunar")
 include(":core:data")
 include(":core:ui")
