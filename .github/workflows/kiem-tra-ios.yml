@@ -122,6 +122,7 @@ jobs:
             adb shell settings put global auto_time_zone 0
             tools/ci/chup-man-hinh.sh cu.apk anh/cu
             tools/ci/chup-man-hinh.sh moi/release/app-release.apk anh/moi
+            tools/ci/mo-nhieu-lan.sh 10 cu.apk moi/release/app-release.apk
       - name: So ảnh hai bản
         run: |
           pip install -q pillow
