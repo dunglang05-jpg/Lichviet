@@ -61,7 +61,13 @@ final class ChupManHinh: XCTestCase {
         app.launch()
         try shot("t30")
         tap(0.12, 0.5); try shot("t31")
-        app.pinch(withScale: 2, velocity: 1); try shot("t32")
+        tap(0.95, 0.67) // ẩn chi tiết (nếu lệch thì ảnh sau vẫn cho thấy)
+        tap(0.72, 0.098); tap(0.72, 0.098); try shot("t32") // nút +
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.4))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.25)))
+        try shot("t33") // kéo
+        app.pinch(withScale: 0.4, velocity: -2); try shot("t34") // chụm thu nhỏ
+        app.pinch(withScale: 3, velocity: 3); try shot("t35") // chụm phóng to
     }
 
     func testManHinh() throws {

@@ -176,7 +176,7 @@ fun NhacGioScreen() {
             }
         }
     }
-    Note("Thông báo nhắc giỗ dùng chung lịch nhắc buổi sáng của ứng dụng (bật trong Cài đặt).")
+    NoteNgoai("Thông báo nhắc giỗ dùng chung lịch nhắc buổi sáng của ứng dụng (bật trong Cài đặt).")
 }
 
 @Composable
@@ -189,7 +189,7 @@ fun GiaPhaScreen() {
     Section("Cây gia phả") {
         roots.forEach { r -> TreeNode(r, members, 0) }
     }
-    Note("Mỗi bậc thụt vào là một đời. Bấm vào Thành Viên Gia Đình để sửa quan hệ.")
+    NoteNgoai("Mỗi bậc thụt vào là một đời. Bấm vào Thành Viên Gia Đình để sửa quan hệ.")
 }
 
 @Composable

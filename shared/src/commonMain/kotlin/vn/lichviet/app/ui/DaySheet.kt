@@ -251,7 +251,7 @@ private fun PaperSheet(d: DayInfo, today: Boolean) {
 
 @Composable
 private fun CC(k: String, v: String) {
-    Row { Text(k, color = Color(0xFF6E5F50), fontSize = 14.sp, modifier = Modifier.width(46.dp)); Text(v, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2B211A)) }
+    Row { Text(k, color = Color(0xFF6E5F50), fontSize = 14.sp, modifier = Modifier.width(56.dp)); Text(v, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2B211A)) }
 }
 
 @Composable
@@ -290,7 +290,7 @@ private fun PaintingSheet(d: DayInfo, today: Boolean) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 listOf("Năm" to d.yearCanChi, "Tháng" to d.monthCanChi, "Ngày" to d.dayCanChi, "Tiết" to d.tietKhiCurrent).forEach { (k, v) ->
-                    Row { Text(k, color = Color(0xFFB9A898), fontSize = 14.sp, modifier = Modifier.width(46.dp)); Text(v, color = Color(0xFFFFF3E4), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                    Row { Text(k, color = Color(0xFFB9A898), fontSize = 14.sp, modifier = Modifier.width(56.dp)); Text(v, color = Color(0xFFFFF3E4), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -314,7 +314,7 @@ private fun GiapRow(d: DayInfo, dark: Boolean) {
     val value = if (dark) Color(0xFFFFF3E4) else Color(0xFF2B211A)
     val tile = if (dark) Color(0xFF2A201C) else Color(0xFFF3EAD6)
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Triple("Con giáp ngày", d.dayChi, d.dayCanChi), Triple("Con giáp năm", yearChi, d.yearCanChi)).forEach { (k, chi, cc) ->
+        listOf(Triple("Ngày", d.dayChi, d.dayCanChi), Triple("Năm", yearChi, d.yearCanChi)).forEach { (k, chi, cc) ->
             Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(tile).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 GiapImage(chi, 52.dp)
                 Spacer(Modifier.width(8.dp))

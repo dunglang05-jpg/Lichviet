@@ -37,8 +37,17 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Mở ứng dụng, thử thông báo và widget trên máy ảo iPhone
-        run: tools/ios/chup-man-hinh.sh
+      - name: Thử thông báo và widget trên máy ảo iPhone
+        run: tools/ios/chup-man-hinh.sh NhacViecWidget
+      - name: Nhật ký widget của hệ thống
+        if: failure()
+        run: |
+          xcrun simctl spawn booted log show --last 6m --style compact --predicate '(process == "chronod" OR process == "LichVietWidget" OR process == "runningboardd" OR process == "amfid" OR process == "containermanagerd") AND eventMessage CONTAINS[c] "lichviet"' | cut -c1-400 | grep -iE "error|fail|denied|invalid|crash|entitle|descriptor|exit" | tail -60
+          ls ~/Library/Logs/DiagnosticReports | tail -20
+          for f in ~/Library/Logs/DiagnosticReports/LichViet*; do [ -f "$f" ] && head -c 6000 "$f"; done; true
+      - name: Mở từng màn hình trên máy ảo iPhone
+        if: success() || failure()
+        run: tools/ios/chup-man-hinh.sh ChupManHinh
       - name: Ghép ảnh
         if: always()
         run: |

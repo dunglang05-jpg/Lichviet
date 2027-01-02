@@ -317,6 +317,10 @@ fun Para(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
 @Composable
 fun Note(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+/** Chú thích nằm ngoài thẻ: có lề như các thẻ. */
+@Composable
+fun NoteNgoai(text: String) = Note(text, Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
+
 @Composable
 fun Stars(n: Int, max: Int = 5) {
     Text("★".repeat(n.coerceIn(0, max)) + "☆".repeat((max - n).coerceIn(0, max)), color = Color(0xFFF9A825), fontWeight = FontWeight.Bold)

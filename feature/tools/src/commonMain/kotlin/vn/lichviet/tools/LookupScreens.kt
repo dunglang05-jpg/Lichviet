@@ -160,7 +160,7 @@ fun VanKhanScreen(todayJd: Int) {
             Text(VanKhan.fill(e[1], ngayAmText(jd), s.userName, s.address), style = MaterialTheme.typography.bodyLarge)
         }
     }
-    Note("Bài khấn theo khuôn mẫu văn khấn cổ truyền phổ biến; nên tham khảo thêm nhà chùa nơi bạn ở.")
+    NoteNgoai("Bài khấn theo khuôn mẫu văn khấn cổ truyền phổ biến; nên tham khảo thêm nhà chùa nơi bạn ở.")
 }
 
 @Composable
@@ -171,7 +171,7 @@ fun SongKhoeScreen(@Suppress("UNUSED_PARAMETER") todayJd: Int) {
             Para(e[1])
         }
     }
-    Note("Thông tin chung, không thay cho tư vấn của bác sĩ.")
+    NoteNgoai("Thông tin chung, không thay cho tư vấn của bác sĩ.")
 }
 
 @Composable

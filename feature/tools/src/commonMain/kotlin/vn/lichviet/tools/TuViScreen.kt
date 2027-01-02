@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -159,7 +161,7 @@ fun TuViLaSoScreen() {
             }
         }
     }
-    Note("An sao theo lối phổ biến ở Việt Nam (Tử Vi Đẩu Số Tân Biên), theo thư viện Nhật Nguyệt (nhatnguyet.org). " +
+    NoteNgoai("An sao theo lối phổ biến ở Việt Nam (Tử Vi Đẩu Số Tân Biên), theo thư viện Nhật Nguyệt (nhatnguyet.org). " +
         "Tứ Hóa can Canh dùng Thiên Đồng hóa Khoa, Thái Âm hóa Kỵ. Sinh giờ Tý lấy ngày âm của đúng ngày dương đã nhập.")
 }
 
@@ -171,16 +173,19 @@ private fun LaSoToanManHinh(ls: TuVi.LaSo, chon: Int, luuNien: Int, daiVan: Int,
     var zoom by remember { mutableFloatStateOf(1f) }
     var keo by remember { mutableStateOf(Offset.Zero) }
     var khung by remember { mutableStateOf(IntSize.Zero) }
+    var bang by remember { mutableStateOf(IntSize.Zero) } // cỡ lá số khi chưa phóng
     var chiTiet by remember { mutableStateOf(false) }
-    fun dat(z: Float, k: Offset) {
-        zoom = z.coerceIn(1f, 4f)
-        // không kéo lá số ra khỏi khung
-        val x = khung.width * (zoom - 1f); val y = khung.height * (zoom - 1f)
-        keo = Offset(k.x.coerceIn(-x, 0f), k.y.coerceIn(-y, 0f))
+    // Lá số nhỏ hơn khung thì nằm giữa, lớn hơn thì kéo được nhưng không ra khỏi khung.
+    fun trong(k: Float, khungPx: Int, bangPx: Int): Float {
+        val du = khungPx - bangPx * zoom
+        return if (du >= 0f) du / 2f else k.coerceIn(du, 0f)
     }
-    fun phong(he: Float, tam: Offset) {
-        val z = (zoom * he).coerceIn(1f, 4f)
-        dat(z, tam - (tam - keo) * (z / zoom))
+    fun viTri() = Offset(trong(keo.x, khung.width, bang.width), trong(keo.y, khung.height, bang.height))
+    fun phong(he: Float, tam: Offset, di: Offset = Offset.Zero) {
+        val cu = viTri(); val z = (zoom * he).coerceIn(1f, 4f)
+        keo = tam - (tam - cu) * (z / zoom) + di
+        zoom = z
+        keo = viTri()
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
@@ -194,12 +199,17 @@ private fun LaSoToanManHinh(ls: TuVi.LaSo, chon: Int, luuNien: Int, daiVan: Int,
                 }
                 Box(
                     Modifier.weight(1f).fillMaxWidth().clipToBounds().onSizeChanged { khung = it }
-                        .pointerInput(Unit) { detectTransformGestures { tam, di, he, _ -> phong(he, tam); dat(zoom, keo + di) } },
+                        .pointerInput(Unit) { detectTransformGestures { tam, di, he, _ -> phong(he, tam, di) } },
                 ) {
-                    Box(Modifier.fillMaxSize().graphicsLayer {
-                        transformOrigin = TransformOrigin(0f, 0f); scaleX = zoom; scaleY = zoom; translationX = keo.x; translationY = keo.y
-                    }, contentAlignment = Alignment.Center) {
-                        LaSoGrid(ls, chon, luuNien, daiVan) { onPick(it); chiTiet = true }
+                    val mat = LocalDensity.current
+                    Box(Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).onSizeChanged { bang = it }.graphicsLayer {
+                        val v = viTri()
+                        transformOrigin = TransformOrigin(0f, 0f); scaleX = zoom; scaleY = zoom; translationX = v.x; translationY = v.y
+                    }) {
+                        // Màn hình dọc còn thừa chiều cao nên chữ to hơn lá số trong trang
+                        CompositionLocalProvider(LocalDensity provides Density(mat.density, mat.fontScale * 1.25f)) {
+                            LaSoGrid(ls, chon, luuNien, daiVan) { onPick(it); chiTiet = true }
+                        }
                     }
                 }
                 if (chiTiet) Column(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
